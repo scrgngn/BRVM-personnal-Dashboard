@@ -604,6 +604,9 @@
       }));
       dot.classList.add("live");
       txt.textContent = "Données chargées (" + (raw.updated_at || "BRVM") + ")";
+      if(typeof raw.history_400_count==='number'){
+        txt.textContent += ` · Historiques 400 séances : ${raw.history_400_count}/${list.length}`;
+      }
       const lastQuote = raw.quotes_updated_at_utc;
       const lastCheck = raw.checked_at_utc;
       if(lastQuote && !Number.isNaN(Date.parse(lastQuote))){

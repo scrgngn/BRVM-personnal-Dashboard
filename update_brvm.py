@@ -1,5 +1,6 @@
 import csv
 import io
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import re
@@ -160,7 +161,7 @@ def scrape_brvm():
 def fetch_history(code):
     try:
         url = f"https://brvmdata.com/telechargements/actions/{code.lower()}.csv"
-        response = requests.get(url, timeout=25)
+        response = requests.get(url, timeout=(8, 25), headers={"User-Agent": "Mozilla/5.0 BRVM-Dashboard/1.0", "Accept": "text/csv"})
         response.raise_for_status()
         rows = csv.DictReader(io.StringIO(response.content.decode("utf-8-sig")))
         values = {}
@@ -173,6 +174,8 @@ def fetch_history(code):
                     if 0 < price < 1e9: values[date] = price
                 except ValueError: pass
         dates = sorted(values)[-400:]
+        if len(dates) < 2:
+            raise ValueError("Moins de deux séances valides")
         return [values[d] for d in dates], dates
     except Exception as exc:
         print(f"Historique non disponible pour {code}: {exc}")
@@ -184,6 +187,17 @@ def main():
 
     all_codes = sorted(set(CATALOG_48.keys()) | set(existing.keys()) | set(live_map.keys()))
     final_stocks = []
+    history_map = {}
+    # Requêtes parallèles : évite 48 téléchargements séquentiels à chaque exécution.
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        tasks = {executor.submit(fetch_history, code): code for code in all_codes}
+        for task in as_completed(tasks):
+            code = tasks[task]
+            try:
+                history_map[code] = task.result()
+            except Exception as exc:
+                print(f"Erreur historique {code}: {exc}")
+                history_map[code] = ([], [])
 
     for code in all_codes:
         base = CATALOG_48.get(code, {"name": code, "sector": "Autre", "country": "UEMOA", "price": 1000, "per": 9.5, "yield": 6.0})
@@ -195,9 +209,13 @@ def main():
         volume = live.get("volume") if "volume" in live else old.get("volume", 0)
         name = live.get("name") or old.get("name") or base["name"]
 
-        fetched, dates = fetch_history(code)
-        history = fetched if fetched else list(old.get("history", []))[-400:]
-        history_dates = dates if fetched else old.get("history_dates", [])
+        fetched, dates = history_map.get(code, ([], []))
+        old_dates = old.get("history_dates", [])
+        old_history = old.get("history", [])
+        verified_old = (isinstance(old_dates, list) and isinstance(old_history, list)
+                        and len(old_dates) == len(old_history) and len(old_dates) >= 2)
+        history = fetched if fetched else (old_history[-400:] if verified_old else [])
+        history_dates = dates if fetched else (old_dates[-400:] if verified_old else [])
         rsi = compute_rsi(history) if len(history) >= 3 else old.get("rsi", 50.0)
 
         final_stocks.append({
@@ -212,7 +230,9 @@ def main():
             "per": old.get("per", base["per"]),
             "yield": old.get("yield", base["yield"]),
             "history": history,
-            "history_dates": history_dates
+            "history_dates": history_dates,
+            "history_count": len(history),
+            "history_source": "brvmdata.com" if history_dates else "indisponible"
         })
 
     now_utc = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
@@ -226,11 +246,17 @@ def main():
                 previous_meta = json.load(source)
         except (OSError, ValueError):
             pass
+    history_400_count = sum(len(x.get("history", [])) >= 400 for x in final_stocks)
+    history_available_count = sum(bool(x.get("history_dates")) for x in final_stocks)
+    print(f"Historiques valides : {history_available_count}/{len(final_stocks)} titres, dont {history_400_count} avec 400 séances.")
     payload = {
         "updated_at": status_label,
         "checked_at_utc": checked_at,
         "quotes_updated_at_utc": checked_at if live_map else previous_meta.get("quotes_updated_at_utc"),
         "quotes_updated_count": len(live_map),
+        "history_400_count": history_400_count,
+        "history_available_count": history_available_count,
+        "history_source": "https://brvmdata.com/donnees/actions-historique/",
         "stocks": final_stocks
     }
 
