@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070c16" />
   <meta name="color-scheme" content="dark" />
-  <meta name="description" content="Tableau de bord interactif des actions cotées à la BRVM : portefeuille avec répartition graphique, cours, RSI 14, PER, rendement dividende, score d'aide à la décision et simulateur." />
-  <title>BRVM — Portefeuille &amp; Marché</title>
+  <meta name="description" content="Tableau de bord interactif des actions cotées à la BRVM : portefeuille avec répartition graphique, simulateur de dividendes, cours, RSI 14, PER, rendement et score d'aide à la décision." />
+  <title>BRVM — Portefeuille, Dividendes &amp; Marché</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <style>
@@ -110,7 +110,6 @@
     .dot {
       width: 8px; height: 8px; border-radius: 50%;
       background: var(--amber); flex: 0 0 auto;
-      box-shadow: 0 0 0 0 rgba(52, 211, 153, .6);
     }
 
     .dot.live { background: var(--green); animation: pulse 2.4s ease-out infinite; }
@@ -123,7 +122,7 @@
 
     .container { max-width: 1240px; margin: 0 auto; padding: 18px 16px 0; }
 
-    /* ---------- Barre de navigation (2 pages) ---------- */
+    /* ---------- Barre de navigation (3 pages) ---------- */
     .nav-bar {
       position: fixed;
       left: 0; right: 0; bottom: 0;
@@ -131,7 +130,7 @@
       display: flex;
       justify-content: center;
       gap: 8px;
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
       background: rgba(7, 12, 22, 0.92);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
@@ -140,23 +139,24 @@
 
     .nav-btn {
       flex: 1;
-      max-width: 420px;
+      max-width: 320px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       min-height: 48px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: linear-gradient(180deg, #141e33, #101828);
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: all .18s ease;
+      white-space: nowrap;
     }
 
-    .nav-btn .nav-ico { font-size: 18px; line-height: 1; }
+    .nav-btn .nav-ico { font-size: 17px; line-height: 1; }
 
     .nav-btn.active {
       background: linear-gradient(180deg, #0ea5e9, #0284c7);
@@ -209,7 +209,7 @@
       font-weight: 600;
     }
 
-    .kpi-value { font-size: 20px; font-weight: 750; letter-spacing: -0.01em; }
+    .kpi-value { font-size: 19px; font-weight: 750; letter-spacing: -0.01em; }
     .kpi-sub { font-size: 12px; margin-top: 3px; color: var(--muted); }
     .kpi-value.pos { color: var(--green); }
     .kpi-value.neg { color: var(--red); }
@@ -257,12 +257,7 @@
       line-height: 1.7;
     }
 
-    .pie-legend {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 14px;
-    }
+    .pie-legend { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 
     .pie-item {
       display: flex;
@@ -313,6 +308,7 @@
     }
 
     input::placeholder { color: #64748b; }
+    input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; min-height: 0; }
 
     input:focus, select:focus {
       border-color: var(--accent);
@@ -357,6 +353,21 @@
       border-color: var(--red);
       box-shadow: 0 6px 16px -10px rgba(248, 113, 113, .8);
     }
+
+    .chip-btn {
+      background: #0a1223;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      min-height: 38px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .chip-btn b { color: var(--green); }
 
     .field-echo {
       display: block;
@@ -571,7 +582,18 @@
 
     .sim-result p:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
 
-    /* ---------- Portefeuille ---------- */
+    .div-chart {
+      width: 100%;
+      height: 220px;
+      background: radial-gradient(600px 220px at 50% 0%, rgba(52, 211, 153, .07), transparent 70%), #070d1a;
+      border-radius: 12px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    /* ---------- Portefeuille / blocs ---------- */
     .portfolio {
       background: rgba(14, 22, 38, 0.92);
       border: 1px solid var(--border);
@@ -634,6 +656,7 @@
       .chart-box { height: 230px; }
       .pie-item .pie-v { min-width: 100px; }
       .pie-v { font-size: 12px; }
+      .nav-btn { font-size: 12px; gap: 5px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -648,7 +671,7 @@
   <div class="header-top">
     <div class="brand">
       <span class="brand-badge">BRVM</span>
-      <div><h1>Portefeuille &amp; Marché</h1></div>
+      <div><h1>Portefeuille · Dividendes · Marché</h1></div>
     </div>
     <div class="status-pill" id="marketPhase" aria-live="polite">Statut horaire BRVM…</div>
     <div class="status-pill" id="lastUpdate" role="status" aria-live="polite">Dernière mise à jour : non renseignée</div>
@@ -726,7 +749,51 @@
     </div>
   </section>
 
-  <!-- ══════════ PAGE 2 : MARCHÉ ══════════ -->
+  <!-- ══════════ PAGE 2 : DIVIDENDES ══════════ -->
+  <section class="page" id="pageDividendes" hidden>
+    <div class="portfolio">
+      <h2>💰 Simulateur de dividendes</h2>
+      <p class="note">Projette les revenus d’un investissement sur un nombre d’années choisi, à partir du rendement dividende actuel du titre (dernier dividende publié ÷ cours du jour) et du cours actuel, tous deux supposés constants. Les dividendes réels varient d’un exercice à l’autre : c’est une estimation, pas un engagement de rendement.</p>
+
+      <div class="port-form" style="margin-bottom:6px;">
+        <label>Titre<select id="divTicker" required></select></label>
+        <label>Investissement FCFA
+          <input id="divAmount" type="text" inputmode="decimal" value="500000" />
+          <small class="field-echo" id="divAmountEcho"></small>
+        </label>
+        <label>Durée (années)<input id="divYears" type="number" min="1" max="30" step="1" value="5" /></label>
+        <label style="justify-content:flex-end;">
+          <span>&nbsp;</span>
+          <span style="display:flex;align-items:center;gap:9px;min-height:42px;">
+            <input type="checkbox" id="divReinvest" checked />
+            <span style="font-size:12.5px;color:var(--text);">Réinvestir les dividendes</span>
+          </span>
+        </label>
+      </div>
+      <p id="divMsg" class="note" role="status"></p>
+    </div>
+
+    <section class="kpi-grid" id="divKpis"></section>
+
+    <div class="portfolio">
+      <h3>Dividendes projetés, année par année</h3>
+      <div class="div-chart" id="divChart"></div>
+      <div class="table-wrap" style="margin-top:14px;margin-bottom:0;">
+        <table>
+          <thead><tr><th>Année</th><th class="num">Titres détenus</th><th class="num">Dividende de l’année</th><th class="num">Cumul dividendes</th><th class="num">Valeur des titres</th></tr></thead>
+          <tbody id="divRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="portfolio">
+      <h3>Meilleurs rendements du dividende</h3>
+      <p class="note">Touchez un titre pour le charger dans le simulateur ci-dessus. Rendement = dividende publié ÷ cours actuel.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;" id="divTopList"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ PAGE 3 : MARCHÉ ══════════ -->
   <section class="page" id="pageMarche" hidden>
     <section class="kpi-grid" id="marketSummary">
       <div class="kpi-card">
@@ -857,12 +924,20 @@
   <button class="nav-btn" data-page="pagePortfolio" id="navPortfolio" aria-selected="true">
     <span class="nav-ico">💼</span> Portefeuille
   </button>
+  <button class="nav-btn" data-page="pageDividendes" id="navDividendes" aria-selected="false">
+    <span class="nav-ico">💰</span> Dividendes
+  </button>
   <button class="nav-btn" data-page="pageMarche" id="navMarche" aria-selected="false">
     <span class="nav-ico">📈</span> Marché BRVM
   </button>
 </nav>
 
 <script>
+  /* Utilitaires définis EN PREMIER : toute la suite du script s'en sert. */
+  const pe = id => document.getElementById(id);
+  const fmt = n => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 }).format(n);
+  const money = n => fmt(n) + ' FCFA';
+
   const FALLBACK_STOCKS = [
     { code: "SNTS", name: "SONATEL SENEGAL", sector: "Services Publics", country: "Sénégal", price: 23500, change: 1.29, volume: 4820, rsi: 54.2, per: 9.8, yield: 6.8, history: [22400,22550,22600,22800,22750,22900,23000,23150,23200,23500] },
     { code: "ORGT", name: "ORAGROUP TOGO", sector: "Finances", country: "Togo", price: 1850, change: -2.63, volume: 12450, rsi: 31.5, per: 7.4, yield: 4.2, history: [2050,2020,1990,1960,1950,1920,1900,1890,1900,1850] },
@@ -883,9 +958,10 @@
   let favOnly = false;
   let favorites = JSON.parse(localStorage.getItem("brvm_favs") || "[]");
 
-  /* ---------- Navigation 2 pages ---------- */
+  /* ---------- Navigation 3 pages ---------- */
+  const PAGES = ['pagePortfolio', 'pageDividendes', 'pageMarche'];
   function switchPage(id) {
-    for (const p of ['pagePortfolio', 'pageMarche']) pe(p).hidden = p !== id;
+    for (const p of PAGES) pe(p).hidden = p !== id;
     document.querySelectorAll('.nav-btn').forEach(b => {
       const on = b.dataset.page === id;
       b.classList.toggle('active', on);
@@ -893,13 +969,16 @@
     });
     if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
     window.scrollTo({ top: 0 });
+    if (id === 'pageDividendes') renderDivSim();
   }
   function pageFromHash() {
     if (location.hash === '#pageMarche' || location.hash === '#marche') switchPage('pageMarche');
+    else if (location.hash === '#pageDividendes' || location.hash === '#dividendes') switchPage('pageDividendes');
     else switchPage('pagePortfolio');
   }
   window.addEventListener('hashchange', pageFromHash);
   pe('navPortfolio').addEventListener('click', () => switchPage('pagePortfolio'));
+  pe('navDividendes').addEventListener('click', () => switchPage('pageDividendes'));
   pe('navMarche').addEventListener('click', () => switchPage('pageMarche'));
 
   function computeScore(s) {
@@ -1170,8 +1249,8 @@ function updateMarketPhase() {
 }
 updateMarketPhase(); setInterval(updateMarketPhase, 60000);
 
-/* Rafraîchissement automatique : une fois par heure pleine, de HH:10 à HH:59 UTC,
-   du lundi au vendredi entre 09 h et 16 h UTC (le workflow publie vers HH:10 et 15:45). */
+/* Rafraîchissement automatique : une fois par heure pleine, à partir de HH:10 UTC
+   (quand le workflow a publié data.json), du lundi au vendredi entre 09 h et 16 h UTC. */
 function refreshWindow(d = new Date()) {
   const day = d.getUTCDay(), t = d.getUTCHours() * 60 + d.getUTCMinutes();
   return day >= 1 && day <= 5 && t >= 540 && t < 960;
@@ -1185,21 +1264,15 @@ async function autoRefreshMarket() {
   if (key === lastHourlyRefresh) return;
   lastHourlyRefresh = key;
   await loadData();
-  if (selectedStock) {
-    const code = selectedStock.code;
-    selectedStock = allStocks.find(s => s.code === code) || null;
-    if (selectedStock) { openDetail(code); }
-  }
+  if (selectedStock && !pe('pageMarche').hidden) openDetail(selectedStock.code);
   renderPortfolio();
+  renderDivSim();
 }
 setInterval(autoRefreshMarket, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) autoRefreshMarket(); });
 
 const PORT_KEY='brvm_portfolio_v2';let portOps=[];
 try{const saved=JSON.parse(localStorage.getItem(PORT_KEY)||'[]');if(Array.isArray(saved))portOps=saved;}catch(e){}
-const pe=id=>document.getElementById(id),
-      fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:3}).format(n),
-      money=n=>fmt(n)+' FCFA';
 
 /* Analyse des montants saisis. Le point OU la virgule tapé = séparateur de DÉCIMALES :
    « 145.745 » → 145,745 FCFA ; « 12500.75 » → 12 500,75 FCFA ; « 1234,50 » → 1 234,50.
@@ -1295,7 +1368,15 @@ function renderPie(){
   </svg>`;
 }
 
-function refreshPortStocks(){const sel=pe('portCode'),old=sel.value;sel.replaceChildren();allStocks.forEach(s=>{const o=document.createElement('option');o.value=s.code;o.textContent=s.code+' · '+s.name;sel.append(o)});if(allStocks.some(s=>s.code===old))sel.value=old;renderPortfolio();}
+function refreshPortStocks(){
+  const sel=pe('portCode'),old=sel.value;
+  sel.replaceChildren();
+  allStocks.forEach(s=>{const o=document.createElement('option');o.value=s.code;o.textContent=s.code+' · '+s.name;sel.append(o)});
+  if(allStocks.some(s=>s.code===old))sel.value=old;
+  renderPortfolio();
+  populateDivTickers();
+  renderDivSim();
+}
 function typeChange(){const div=pe('portType').value==='dividend';for(const id of ['qtyLabel','priceLabel','feesLabel'])pe(id).hidden=div;pe('divLabel').hidden=!div;for(const id of ['portQty'])pe(id).required=!div;pe('portPrice').required=!div;pe('portFees').required=!div;pe('portDiv').required=div;}
 pe('portDate').value=new Date().toLocaleDateString('en-CA');pe('portType').addEventListener('change',typeChange);
 
@@ -1308,7 +1389,7 @@ function bindEcho(inputId,echoId){
     else{el.textContent='→ montant non reconnu';el.style.color='var(--red)';}
   });
 }
-bindEcho('portPrice','priceEcho');bindEcho('portFees','feesEcho');bindEcho('portDiv','divEcho');
+bindEcho('portPrice','priceEcho');bindEcho('portFees','feesEcho');bindEcho('portDiv','divEcho');bindEcho('divAmount','divAmountEcho');
 function clearEchoes(){for(const id of ['priceEcho','feesEcho','divEcho']){pe(id).textContent='';pe(id).style.color='';}}
 
 pe('portForm').addEventListener('submit',e=>{e.preventDefault();const type=pe('portType').value,code=pe('portCode').value,date=pe('portDate').value,qty=Number(pe('portQty').value),price=dec(pe('portPrice').value),fees=dec(pe('portFees').value),amount=dec(pe('portDiv').value),msg=pe('portMsg');msg.textContent='';
@@ -1322,6 +1403,127 @@ pe('portHistory').addEventListener('click',e=>{const b=e.target.closest('[data-r
 function downloadPort(){const u=URL.createObjectURL(new Blob([JSON.stringify({version:2,operations:portOps},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='portefeuille-brvm.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 pe('portExport').addEventListener('click',downloadPort);pe('portImport').addEventListener('click',()=>pe('portFile').click());
 pe('portFile').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error('Fichier trop volumineux');const raw=JSON.parse(await f.text()),ops=raw.operations;if(![1,2].includes(raw.version)||!Array.isArray(ops)||ops.length>10000)throw Error('Format invalide');for(const o of ops){if(!['buy','sell','dividend'].includes(o.type)||!allStocks.some(s=>s.code===o.code)||!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||!Number.isFinite(Date.parse(o.date))||(o.type==='dividend'?!(o.amount>0):(!Number.isSafeInteger(o.qty)||o.qty<=0||!(o.price>0)||!(o.fees>=0))))throw Error('Opération invalide');}if(ops.some((o,i)=>i&&o.date<ops[i-1].date)||portfolioCalc(ops).errors.length)throw Error('Historique incohérent');if(confirm('Remplacer votre portefeuille ?')){portOps=ops;savePort();renderPortfolio();}}catch(err){pe('portMsg').textContent='Import refusé : '+err.message}finally{e.target.value=''}});
+
+/* ═════════ SIMULATEUR DE DIVIDENDES ═════════
+   Projection : dividende par action = cours actuel × rendement courant, supposés constants.
+   Achat initial avec frais de courtage 1,1 %. Réinvestissement optionnel : chaque dividende
+   rachète des titres entiers au cours actuel, le reliquat reste en espèces. */
+function populateDivTickers(){
+  const sel=pe('divTicker'),old=sel.value;
+  const sorted=[...allStocks].filter(s=>s.price>0).sort((a,b)=>(b.yield||0)-(a.yield||0));
+  sel.replaceChildren();
+  sorted.forEach(s=>{
+    const o=document.createElement('option');
+    o.value=s.code;
+    o.textContent=`${s.code} · ${(s.yield||0).toFixed(1)} % · ${formatNumber(s.price)} FCFA`;
+    sel.append(o);
+  });
+  if(sorted.some(s=>s.code===old))sel.value=old;
+  renderDivTopList();
+}
+
+function renderDivTopList(){
+  const top=[...allStocks].filter(s=>s.yield>0&&s.price>0).sort((a,b)=>b.yield-a.yield).slice(0,8);
+  pe('divTopList').innerHTML=top.map(s=>
+    `<button type="button" class="chip-btn" data-ticker="${s.code}">${s.code} <b>${s.yield.toFixed(1)} %</b></button>`
+  ).join('')||'<span class="note">Rendements non disponibles pour le moment.</span>';
+}
+pe('divTopList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ticker]');
+  if(!b)return;
+  pe('divTicker').value=b.dataset.ticker;
+  renderDivSim();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+function renderDivSim(){
+  const msg=pe('divMsg'),kpis=pe('divKpis'),rows=pe('divRows'),chart=pe('divChart');
+  const ticker=pe('divTicker').value;
+  const stock=allStocks.find(s=>s.code===ticker);
+  const amount=dec(pe('divAmount').value);
+  const years=Math.min(30,Math.max(1,Math.floor(Number(pe('divYears').value)||5)));
+  const reinvest=pe('divReinvest').checked;
+
+  if(!stock||!(amount>0)||!(stock.price>0)){
+    msg.textContent='Choisissez un titre et un montant d’investissement.';
+    kpis.innerHTML='';rows.innerHTML='<tr><td colspan="5">—</td></tr>';chart.innerHTML='';
+    return;
+  }
+  if(!(stock.yield>0)){
+    msg.textContent=`Aucun rendement dividende disponible pour ${stock.code} : simulation impossible. Il sera proposé dès qu’un dividende sera publié dans les données.`;
+    kpis.innerHTML='';rows.innerHTML='<tr><td colspan="5">—</td></tr>';chart.innerHTML='';
+    return;
+  }
+  msg.textContent='';
+
+  const FEE=0.011;
+  const net=amount/(1+FEE);
+  const shares0=Math.floor(net/stock.price);
+  if(shares0<1){
+    msg.textContent=`Montant insuffisant pour 1 titre : le cours de ${stock.code} est ${formatNumber(stock.price)} FCFA (frais inclus : environ ${formatNumber(Math.round(stock.price*1.011))} FCFA).`;
+    kpis.innerHTML='';rows.innerHTML='<tr><td colspan="5">—</td></tr>';chart.innerHTML='';
+    return;
+  }
+  const invested=shares0*stock.price;
+  const fees=Math.round(invested*FEE);
+  const dps=stock.price*stock.yield/100;
+
+  let shares=shares0,cash=0,cum=0;
+  const yearly=[];
+  for(let y=1;y<=years;y++){
+    const div=shares*dps;
+    cum+=div;
+    if(reinvest){
+      const buy=Math.floor((cash+div)/stock.price);
+      cash=cash+div-buy*stock.price;
+      shares+=buy;
+    }
+    yearly.push({year:y,shares,div,cum,value:shares*stock.price+cash});
+  }
+  const finalRow=yearly[yearly.length-1];
+  const divYieldOnCost=cum/invested*100;
+
+  kpis.innerHTML=[
+    ['Titres au départ',`${formatNumber(shares0)} <small style="font-size:12px;color:var(--muted);">(frais ${formatNumber(fees)} F)</small>`],
+    ['Dividende an 1',money(shares0*dps)],
+    [`Cumul sur ${years} an${years>1?'s':''}`,`<span style="color:var(--green)">${money(finalRow.cum)}</span>`],
+    ['Titres à terme',reinvest?`${formatNumber(finalRow.shares)} <small style="font-size:12px;color:var(--muted);">(+${formatNumber(finalRow.shares-shares0)})</small>`:formatNumber(shares0)],
+    ['Valeur à terme (cours actuel)',money(finalRow.value)]
+  ].map(([a,b])=>`<div class="kpi-card"><div class="kpi-label">${a}</div><div class="kpi-value">${b}</div></div>`).join('');
+
+  rows.innerHTML=yearly.map(r=>`<tr><td>An ${r.year}</td><td class="num">${formatNumber(r.shares)}</td><td class="num">${money(r.div)}</td><td class="num">${money(r.cum)}</td><td class="num">${money(r.value)}</td></tr>`).join('')
+    +`<tr><td colspan="4" style="color:var(--muted);">Rendement cumulé sur capital investi (${money(invested)}) : </td><td class="num"><span class="badge ${divYieldOnCost>=20?'pos':'warn'}">${divYieldOnCost.toFixed(1)} %</span></td></tr>`;
+
+  /* Graphique : dividendes annuels (barres vertes) et cumul (ligne bleue). */
+  const W=760,H=220,L=70,R=16,T=18,B=28;
+  const maxDiv=Math.max(...yearly.map(r=>r.div))||1;
+  const maxCum=Math.max(...yearly.map(r=>r.cum))||1;
+  const xw=(W-L-R)/years;
+  const yD=v=>H-B-(v/maxDiv)*(H-T-B);
+  const yC=v=>H-B-(v/maxCum)*(H-T-B);
+  let bars='',cumLine='',labels='';
+  yearly.forEach((r,i)=>{
+    const x=L+i*xw+xw*0.15,w=xw*0.7,y=yD(r.div);
+    bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(H-B-y).toFixed(1)}" rx="3" fill="rgba(52,211,153,.55)"/>`;
+    if(yearly.length<=12)labels+=`<text x="${(x+w/2).toFixed(1)}" y="${H-9}" text-anchor="middle" fill="#94a3b8" font-size="10">A${r.year}</text>`;
+  });
+  yearly.forEach((r,i)=>{cumLine+=(i?' L':'M')+(L+i*xw+xw/2).toFixed(1)+','+yC(r.cum).toFixed(1);});
+  const compact=v=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v);
+  const grid=[0.25,0.5,0.75,1].map(k=>{
+    const yy=yC(maxCum*k).toFixed(1);
+    return `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="rgba(148,163,184,.14)" stroke-width="1"/><text x="${L-8}" y="${(+yy+3.5).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10">${compact(maxCum*k)}</text>`;
+  }).join('');
+  chart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Dividendes projetés par année">
+    <defs><linearGradient id="divGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399" stop-opacity=".55"/><stop offset="100%" stop-color="#34d399" stop-opacity=".12"/></linearGradient></defs>
+    ${grid}${bars}<path d="${cumLine}" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+    <g transform="translate(${L},12)"><rect x="0" y="-10" width="10" height="10" rx="2" fill="rgba(52,211,153,.55)"/><text x="15" y="-1" fill="#94a3b8" font-size="11">Dividende de l’année</text><circle cx="165" cy="-5" r="4" fill="#38bdf8"/><text x="174" y="-1" fill="#94a3b8" font-size="11">Cumul</text></g>
+    ${labels}
+  </svg>`;
+}
+pe('divTicker').addEventListener('change',renderDivSim);
+pe('divAmount').addEventListener('input',renderDivSim);
+pe('divYears').addEventListener('input',renderDivSim);
+pe('divReinvest').addEventListener('change',renderDivSim);
 
 function movingLast(v,n){return v.length<n?'N/D':money(v.slice(-n).reduce((a,b)=>a+Number(b),0)/n)}
 
