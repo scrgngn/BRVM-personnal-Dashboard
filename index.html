@@ -384,7 +384,18 @@
       font-size: 12px;
       color: var(--muted);
     }
-  </style>
+  
+/* Gestionnaire de portefeuille */
+.portfolio {margin:18px 0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px}
+.portfolio h2{font-size:20px;margin-bottom:8px}.portfolio .hint{color:var(--muted);font-size:12px;margin-bottom:14px}
+.port-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.port-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.port-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.port-form input,.port-form select{width:100%}.port-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.portfolio .table-wrap{margin:12px 0}.port-msg{font-size:13px;color:var(--amber);min-height:20px}
+.portfolio button.primary{background:var(--accent-dark);color:white}.port-tag{font-size:12px;color:var(--muted)}
+.portfolio .kpi-value{font-size:17px}.port-section-title{font-size:15px;margin:18px 0 8px}
+</style>
 </head>
 <body>
 
@@ -480,7 +491,30 @@
     </div>
   </section>
 
-  <!-- Filtres et tris -->
+  
+<section class="portfolio" id="portfolio">
+<h2>Mon portefeuille BRVM</h2>
+<p class="hint">Enregistrez vos opérations réelles. Les données sont conservées uniquement dans ce navigateur. Pensez à exporter régulièrement une sauvegarde JSON. Valorisation indicative selon les cours du tableau de bord.</p>
+<div class="port-grid" id="portKpis"></div>
+<h3 class="port-section-title">Nouvelle opération</h3>
+<form id="portForm" class="port-form">
+<label>Opération<select id="portType"><option value="buy">Achat</option><option value="sell">Vente</option><option value="dividend">Dividende encaissé</option></select></label>
+<label>Action<select id="portCode" required></select></label>
+<label>Date<input id="portDate" type="date" required></label>
+<label id="portQtyLabel">Quantité<input id="portQty" type="number" min="1" step="1" value="1" required></label>
+<label id="portPriceLabel">Prix unitaire (FCFA)<input id="portPrice" type="number" min="0.01" step="0.01" required></label>
+<label id="portFeesLabel">Frais totaux (FCFA)<input id="portFees" type="number" min="0" step="0.01" value="0" required></label>
+<label id="portDivLabel" hidden>Dividende net reçu (FCFA)<input id="portDiv" type="number" min="0.01" step="0.01"></label>
+<div style="align-self:end"><button class="primary" type="submit">Enregistrer</button></div>
+</form><p class="port-msg" id="portMsg" role="status" aria-live="polite"></p>
+<h3 class="port-section-title">Mes positions</h3>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th class="num">Quantité</th><th class="num">PRU</th><th class="num">Cours</th><th class="num">Coût restant</th><th class="num">Valeur</th><th class="num">P/L latente</th><th class="num">Poids</th></tr></thead><tbody id="portPositions"></tbody></table></div>
+<h3 class="port-section-title">Répartition par secteur</h3><div id="portSectors" class="port-tag"></div>
+<h3 class="port-section-title">Historique des opérations</h3>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Action</th><th class="num">Qté</th><th class="num">Prix / Montant</th><th class="num">Frais</th><th>Action</th></tr></thead><tbody id="portHistory"></tbody></table></div>
+<div class="port-actions"><button type="button" id="portExport">Exporter JSON</button><button type="button" id="portImport">Importer JSON</button><input type="file" id="portFile" accept="application/json,.json" hidden><button type="button" id="portCsv">Exporter opérations CSV</button></div>
+</section>
+<!-- Filtres et tris -->
   <section class="controls">
     <input type="search" id="searchInput" placeholder="Rechercher un code (ex: SNTS, SGBC) ou une société…" />
     <select id="sectorFilter">
