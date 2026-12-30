@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import os
 import re
@@ -154,6 +156,32 @@ def scrape_brvm():
     return scraped
 
 
+
+def fetch_history(code):
+    """Clôtures réelles par séance; aucun remplissage artificiel."""
+    url = f"https://brvmdata.com/telechargements/actions/{code.lower()}.csv"
+    try:
+        response = requests.get(url, timeout=25, headers={"User-Agent":"BRVM-personnal-Dashboard/2.0"})
+        response.raise_for_status()
+        rows = csv.DictReader(io.StringIO(response.content.decode("utf-8-sig")))
+        by_date = {}
+        for row in rows:
+            date = (row.get("session_date") or "").strip()
+            raw = row.get("close_xof") or row.get("adj_close_xof")
+            if not date or not raw:
+                continue
+            try:
+                value = float(str(raw).replace(" ", "").replace(",", "."))
+                if value > 0 and value < 1e9:
+                    by_date[date] = value
+            except ValueError:
+                continue
+        dates = sorted(by_date)[-200:]
+        return [by_date[d] for d in dates], dates
+    except Exception as exc:
+        print(f"Historique indisponible pour {code}: {exc}")
+        return [], []
+
 def main():
     existing = load_existing_data()
     live_map = scrape_brvm()
@@ -171,12 +199,10 @@ def main():
         volume = live.get("volume") if "volume" in live else old.get("volume", 0)
         name = live.get("name") or old.get("name") or base["name"]
 
-        history = list(old.get("history", []))
-        if not history:
-            history = [price]
-        elif history[-1] != price:
-            history.append(price)
-        history = history[-30:]
+        historical, history_dates = fetch_history(code)
+        # Les anciens points sans dates ne sont pas assimilés à 200 séances réelles.
+        history = historical if historical else list(old.get("history", []))[-200:]
+        history_dates = history_dates if historical else old.get("history_dates", [])
 
         rsi = compute_rsi(history) if len(history) >= 3 else old.get("rsi", 50.0)
 
@@ -191,7 +217,8 @@ def main():
             "rsi": rsi,
             "per": old.get("per", base["per"]),
             "yield": old.get("yield", base["yield"]),
-            "history": history
+            "history": history,
+            "history_dates": history_dates
         })
 
     now_utc = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
