@@ -319,7 +319,7 @@
 
     .chart-box {
       width: 100%;
-      height: 260px;
+      height: 190px;
       background: #0f172a;
       border-radius: 8px;
       padding: 8px;
@@ -384,19 +384,7 @@
       font-size: 12px;
       color: var(--muted);
     }
-  
-.period-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:var(--muted)}
-.period-picker select{min-width:150px}
-/* Gestionnaire de portefeuille */
-.portfolio {margin:18px 0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px}
-.portfolio h2{font-size:20px;margin-bottom:8px}.portfolio .hint{color:var(--muted);font-size:12px;margin-bottom:14px}
-.port-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
-.port-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.port-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
-.port-form input,.port-form select{width:100%}.port-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.portfolio .table-wrap{margin:12px 0}.port-msg{font-size:13px;color:var(--amber);min-height:20px}
-.portfolio button.primary{background:var(--accent-dark);color:white}.port-tag{font-size:12px;color:var(--muted)}
-.portfolio .kpi-value{font-size:17px}.port-section-title{font-size:15px;margin:18px 0 8px}
+  .portfolio{background:var(--surface);border:1px solid var(--border);padding:16px;border-radius:12px;margin:18px 0}.portfolio h2,.portfolio h3{margin:12px 0}.note{font-size:12px;color:var(--muted);margin:10px 0}.chart-tools,.port-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}.port-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;min-width:135px;flex:1}.port-form label input,.port-form label select{width:100%}.portfolio table{min-width:720px}.chart-box{height:260px}#marketPhase{font-weight:700}button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -409,6 +397,7 @@
         <h1>Tableau de bord des actions</h1>
       </div>
     </div>
+    <div class="status-pill" id="marketPhase" aria-live="polite">Statut horaire BRVM…</div><div class="status-pill" id="lastUpdate" role="status" aria-live="polite">Dernière mise à jour : non renseignée</div>
     <div class="status-pill" id="dataStatus">
       <span class="dot" id="statusDot"></span>
       <span id="statusText">Connexion aux données BRVM…</span>
@@ -457,8 +446,8 @@
 
     <div class="detail-grid">
       <div class="panel">
-        <h3>Historique des cours (jusqu’à 200 séances) · MM20 / MM50 / MM200</h3>
-        <div class="period-picker"><label for="chartPeriod">Période du graphique</label><select id="chartPeriod"><option value="20">20 séances</option><option value="50">50 séances</option><option value="100">100 séances</option><option value="200" selected>200 séances</option><option value="all">Tout l’historique disponible</option></select><button type="button" id="refreshHistoryBtn">Actualiser l’historique</button></div><p id="refreshHistoryStatus" class="port-msg" role="status" aria-live="polite"></p><div class="chart-box" id="chartContainer"></div><p id="chartInfo" style="font-size:12px;color:var(--muted);margin-top:8px"></p>
+        <h3>Historique des cours · MM20 / MM50 / MM200</h3>
+        <div class="chart-tools"><label for="chartPeriod">Période</label><select id="chartPeriod"><option value="20">20 séances</option><option value="50">50 séances</option><option value="100">100 séances</option><option value="200" selected>200 séances</option><option value="all">Tout</option></select><button id="refreshHistoryBtn" type="button">Actualiser l’historique</button></div><div class="chart-box" id="chartContainer"></div><p id="chartInfo" class="note"></p>
         <div class="metric-list">
           <div class="metric-item">
             <span>RSI (14 séances)</span>
@@ -493,30 +482,7 @@
     </div>
   </section>
 
-  
-<section class="portfolio" id="portfolio">
-<h2>Mon portefeuille BRVM</h2>
-<p class="hint">Enregistrez vos opérations réelles. Les données sont conservées uniquement dans ce navigateur. Pensez à exporter régulièrement une sauvegarde JSON. Valorisation indicative selon les cours du tableau de bord.</p>
-<div class="port-grid" id="portKpis"></div>
-<h3 class="port-section-title">Nouvelle opération</h3>
-<form id="portForm" class="port-form">
-<label>Opération<select id="portType"><option value="buy">Achat</option><option value="sell">Vente</option><option value="dividend">Dividende encaissé</option></select></label>
-<label>Action<select id="portCode" required></select></label>
-<label>Date<input id="portDate" type="date" required></label>
-<label id="portQtyLabel">Quantité<input id="portQty" type="number" min="1" step="1" value="1" required></label>
-<label id="portPriceLabel">Prix unitaire (FCFA)<input id="portPrice" type="number" min="0.01" step="0.01" required></label>
-<label id="portFeesLabel">Frais totaux (FCFA)<input id="portFees" type="number" min="0" step="0.01" value="0" required></label>
-<label id="portDivLabel" hidden>Dividende net reçu (FCFA)<input id="portDiv" type="number" min="0.01" step="0.01"></label>
-<div style="align-self:end"><button class="primary" type="submit">Enregistrer</button></div>
-</form><p class="port-msg" id="portMsg" role="status" aria-live="polite"></p>
-<h3 class="port-section-title">Mes positions</h3><p class="hint">CMP = coût moyen pondéré des achats hors frais ; PRU = coût moyen des titres restants, frais d’achat inclus. Les ventes réduisent les coûts selon la moyenne pondérée.</p>
-<div class="table-wrap"><table><thead><tr><th>Action</th><th class="num">Quantité</th><th class="num">CMP hors frais</th><th class="num">PRU frais inclus</th><th class="num">Cours</th><th class="num">Coût restant</th><th class="num">Valeur</th><th class="num">P/L latente</th><th class="num">Poids</th></tr></thead><tbody id="portPositions"></tbody></table></div>
-<h3 class="port-section-title">Répartition par secteur</h3><div id="portSectors" class="port-tag"></div>
-<h3 class="port-section-title">Historique des opérations</h3>
-<div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Action</th><th class="num">Qté</th><th class="num">Prix / Montant</th><th class="num">Frais</th><th>Action</th></tr></thead><tbody id="portHistory"></tbody></table></div>
-<div class="port-actions"><button type="button" id="portExport">Exporter JSON</button><button type="button" id="portImport">Importer JSON</button><input type="file" id="portFile" accept="application/json,.json" hidden><button type="button" id="portCsv">Exporter opérations CSV</button></div>
-</section>
-<!-- Filtres et tris -->
+  <section class="portfolio" id="portfolio"><h2>Mon portefeuille</h2><p class="note">Données privées dans ce navigateur. CMP hors frais, PRU frais inclus. Saisissez les opérations dans l’ordre chronologique.</p><div class="kpi-grid" id="portKpis"></div><form id="portForm" class="port-form"><label>Opération<select id="portType"><option value="buy">Achat</option><option value="sell">Vente</option><option value="dividend">Dividende</option></select></label><label>Action<select id="portCode" required></select></label><label>Date<input id="portDate" type="date" required></label><label id="qtyLabel">Quantité<input id="portQty" type="number" min="1" step="1" value="1" required></label><label id="priceLabel">Prix unitaire FCFA<input id="portPrice" type="number" min="0.01" step="0.01" required></label><label id="feesLabel">Frais FCFA<input id="portFees" type="number" min="0" step="0.01" value="0" required></label><label id="divLabel" hidden>Dividende net FCFA<input id="portDiv" type="number" min="0.01" step="0.01"></label><button type="submit">Enregistrer</button></form><p id="portMsg" class="note" role="status"></p><h3>Positions</h3><div class="table-wrap"><table><thead><tr><th>Action</th><th>Quantité</th><th>CMP</th><th>PRU</th><th>Cours</th><th>Valeur</th><th>P/L latente</th><th>Poids</th></tr></thead><tbody id="portPositions"></tbody></table></div><h3>Historique des opérations</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Action</th><th>Qté</th><th>Prix / dividende</th><th>Frais</th><th>Supprimer</th></tr></thead><tbody id="portHistory"></tbody></table></div><div class="chart-tools"><button id="portExport" type="button">Exporter JSON</button><button id="portImport" type="button">Importer JSON</button><input type="file" id="portFile" accept=".json,application/json" hidden></div></section><!-- Filtres et tris -->
   <section class="controls">
     <input type="search" id="searchInput" placeholder="Rechercher un code (ex: SNTS, SGBC) ou une société…" />
     <select id="sectorFilter">
@@ -616,6 +582,7 @@
   async function loadData() {
     const dot = document.getElementById("statusDot");
     const txt = document.getElementById("statusText");
+    const lastEl = document.getElementById("lastUpdate");
     try {
       const res = await fetch("./data.json", { cache: "no-store" });
       if (!res.ok) throw new Error("Fichier local absent");
@@ -633,14 +600,29 @@
         rsi: Number(item.rsi || 50),
         per: Number(item.per || 10),
         yield: Number(item.yield || item.rendement || 0),
-        history: Array.isArray(item.history) ? item.history : [],
-        history_dates: Array.isArray(item.history_dates) ? item.history_dates : []
+        history: Array.isArray(item.history) ? item.history : [], history_dates: Array.isArray(item.history_dates)?item.history_dates:[]
       }));
       dot.classList.add("live");
-      txt.textContent = "Données synchronisées (" + (raw.updated_at || "BRVM") + ")";
+      txt.textContent = "Données chargées (" + (raw.updated_at || "BRVM") + ")";
+      const lastQuote = raw.quotes_updated_at_utc;
+      const lastCheck = raw.checked_at_utc;
+      if(lastQuote && !Number.isNaN(Date.parse(lastQuote))){
+        const when = new Date(lastQuote);
+        lastEl.dataset.timestamp = when.toISOString();
+        lastEl.dataset.kind = 'cotations';
+      }else if(lastCheck && !Number.isNaN(Date.parse(lastCheck))){
+        lastEl.dataset.timestamp = new Date(lastCheck).toISOString();
+        lastEl.dataset.kind = 'vérification (aucun nouveau cours confirmé)';
+      }else{
+        lastEl.dataset.timestamp = '';
+        lastEl.textContent = 'Dernière mise à jour : date non disponible';
+      }
+      refreshLastUpdateLabel();
     } catch (e) {
       allStocks = FALLBACK_STOCKS;
       txt.textContent = "Mode hors-ligne / démonstration";
+      lastEl.dataset.timestamp = '';
+      lastEl.textContent = 'Dernière mise à jour : inconnue (démonstration)';
     }
 
     allStocks.forEach(s => { s.score = computeScore(s); });
@@ -779,46 +761,6 @@
     `;
   }
 
-
-  function movingLast(values,period){if(values.length<period)return 'N/D';return formatNumber(Math.round(values.slice(-period).reduce((a,b)=>a+Number(b),0)/period))+' FCFA';}
-  function renderHistoryChart(raw, period='200'){
-    const full=(Array.isArray(raw)?raw:[]).map(Number).filter(v=>Number.isFinite(v)&&v>0);
-    if(!full.length)return '<p style="padding:15px">Historique indisponible : lancez la mise à jour des données.</p>';
-    const size=period==='all'?full.length:Math.max(1,Number(period)||200);
-    const vals=full.slice(-size),offset=full.length-vals.length;
-    const lines=[{name:'Cours',color:'#38bdf8',data:vals}];
-    for(const [n,color] of [[20,'#f59e0b'],[50,'#22c55e'],[200,'#e879f9']]){
-      lines.push({name:'MM'+n,color,data:vals.map((_,i)=>{
-        const end=offset+i+1;
-        return end<n?null:full.slice(end-n,end).reduce((a,b)=>a+b,0)/n;
-      })});
-    }
-    const all=lines.flatMap(l=>l.data.filter(v=>v!==null));
-    const min=Math.min(...all),max=Math.max(...all),range=max-min||1;
-    const W=760,H=240,left=58,right=14,top=24,bottom=28;
-    const x=i=>left+(vals.length===1?0:i/(vals.length-1))*(W-left-right);
-    const y=v=>H-bottom-(v-min)/range*(H-top-bottom);
-    const esc=n=>Number(n).toFixed(1);
-    const paths=lines.map(l=>{
-      let d='';l.data.forEach((v,i)=>{if(v!==null)d+=(d?' L':'M')+esc(x(i))+','+esc(y(v))});
-      return d?`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${l.name==='Cours'?2.5:1.8}"/>`:'';
-    }).join('');
-    const legend=lines.map((l,i)=>`<text x="${left+i*112}" y="13" fill="${l.color}" font-size="12">${l.name}</text>`).join('');
-    const grid=[0,.5,1].map(t=>{const v=min+t*range,yy=y(v);return `<line x1="${left}" y1="${yy}" x2="${W-right}" y2="${yy}" stroke="#334155" stroke-dasharray="3 5"/><text x="2" y="${yy+4}" font-size="11" fill="#94a3b8">${Math.round(v).toLocaleString('fr-FR')}</text>`}).join('');
-    const point=vals.length===1?`<circle cx="${x(0)}" cy="${y(vals[0])}" r="4" fill="#38bdf8"/>`:'';
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Cours et moyennes mobiles sur ${vals.length} séances">${grid}${paths}${point}${legend}<text x="${left}" y="${H-6}" font-size="11" fill="#94a3b8">Ancien</text><text x="${W-52}" y="${H-6}" font-size="11" fill="#94a3b8">Récent</text></svg>`;
-  }
-  function updateHistoryChart(){
-    if(!selectedStock)return;
-    const n=selectedStock.history.length;
-    const period=document.getElementById('chartPeriod').value;
-    document.getElementById('chartContainer').innerHTML=renderHistoryChart(selectedStock.history,period);
-    const visible=period==='all'?n:Math.min(n,Number(period));
-    const dates=selectedStock.history_dates||[];
-    const range=dates.length===n&&visible?` · Du ${dates[n-visible]} au ${dates[n-1]}`:'';
-    const shortage=n<200?' · Historique incomplet : la MM200 exige 200 clôtures réelles.':'';
-    document.getElementById('chartInfo').textContent=`${visible} séance(s) affichée(s) sur ${n} disponible(s)${range} · MM20 : ${movingLast(selectedStock.history,20)} · MM50 : ${movingLast(selectedStock.history,50)} · MM200 : ${movingLast(selectedStock.history,200)}${shortage}`;
-  }
   function openDetail(code) {
     selectedStock = allStocks.find(s => s.code === code);
     if (!selectedStock) return;
@@ -890,108 +832,89 @@
   }
 
 
-// Portefeuille : PRU moyen pondéré, frais d'achat inclus dans le coût,
-// frais de vente déduits du produit, dividendes nets séparés.
-const PORT_KEY='brvm_portfolio_v1';
-let portOps=[];
-try { const saved=JSON.parse(localStorage.getItem(PORT_KEY)||'[]'); if(Array.isArray(saved))portOps=saved; } catch(e) {}
-const portEl=id=>document.getElementById(id);
-const money=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(n)+' FCFA';
-const fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(n);
+// Marché : phases horaires indicatives UTC, sans vérification des jours fériés.
+function marketPhaseAt(d=new Date()){
+ const day=d.getUTCDay(),t=d.getUTCHours()*60+d.getUTCMinutes();
+ if(day===0||day===6)return {active:false,label:'BRVM fermée · week-end'};
+ if(t<540)return {active:false,label:'BRVM fermée · avant 09 h UTC'};
+ if(t<585)return {active:true,label:'BRVM · préouverture'};
+ if(t<840)return {active:true,label:'BRVM · négociation continue'};
+ if(t<870)return {active:true,label:'BRVM · préclôture'};
+ if(t<900)return {active:true,label:'BRVM · négociation au dernier cours'};
+ return {active:false,label:'BRVM fermée · après 15 h UTC'};
+}
+function updateMarketPhase(){const x=marketPhaseAt(),el=document.getElementById('marketPhase');el.textContent=x.label+' (horaire indicatif)';el.style.borderColor=x.active?'var(--green)':'var(--border)';}
+updateMarketPhase();setInterval(updateMarketPhase,60000);
+let lastHourlyRefresh='';
+async function autoRefreshMarket(){
+ const d=new Date(),x=marketPhaseAt(d);if(!x.active)return;
+ const key=d.toISOString().slice(0,13);
+ if(key===lastHourlyRefresh)return;lastHourlyRefresh=key;
+ await loadData();if(selectedStock){const code=selectedStock.code;selectedStock=allStocks.find(s=>s.code===code)||null;if(selectedStock)updateHistoryChart();}
+ renderPortfolio();
+}
+setInterval(autoRefreshMarket,60000);
+const PORT_KEY='brvm_portfolio_v2';let portOps=[];
+try{const saved=JSON.parse(localStorage.getItem(PORT_KEY)||'[]');if(Array.isArray(saved))portOps=saved;}catch(e){}
+const pe=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(n),money=n=>fmt(n)+' FCFA';
 function portfolioCalc(ops=portOps){
- const positions={}, errors=[];let realized=0, dividends=0, feesTotal=0;
- for(const op of ops){
-  if(!positions[op.code])positions[op.code]={qty:0,cost:0,book:0};
-  const pos=positions[op.code];feesTotal+=op.fees||0;
-  if(op.type==='buy'){pos.qty+=op.qty;pos.cost+=op.qty*op.price+op.fees;pos.book+=op.qty*op.price;}
-  else if(op.type==='sell'){
-   if(op.qty>pos.qty){errors.push('Vente supérieure à la quantité détenue : '+op.code);continue;}
-   const removed=pos.cost*op.qty/pos.qty;
-   const removedBook=pos.book*op.qty/pos.qty;
-   realized+=op.qty*op.price-op.fees-removed;
-   pos.cost-=removed;pos.book-=removedBook;pos.qty-=op.qty;
-   if(!pos.qty){pos.cost=0;pos.book=0;}
-  }else if(op.type==='dividend')dividends+=op.amount;
+ const pos={},errors=[];let realized=0,dividends=0;
+ for(const o of ops){const p=pos[o.code]||(pos[o.code]={qty:0,cost:0,book:0});
+  if(o.type==='buy'){p.qty+=o.qty;p.book+=o.qty*o.price;p.cost+=o.qty*o.price+o.fees;}
+  else if(o.type==='sell'){if(o.qty>p.qty){errors.push('Vente supérieure à la position');continue;}const ratio=o.qty/p.qty;realized+=o.qty*o.price-o.fees-p.cost*ratio;p.book*=1-ratio;p.cost*=1-ratio;p.qty-=o.qty;if(!p.qty){p.book=0;p.cost=0;}}
+  else if(o.type==='dividend')dividends+=o.amount;
  }
- let value=0,cost=0;const rows=[];
- for(const [code,pos] of Object.entries(positions)){
-  if(!pos.qty)continue;
-  const stock=allStocks.find(s=>s.code===code);
-  const price=stock&&stock.price>0?stock.price:null;
-  const val=price===null?null:pos.qty*price;
-  if(val!==null)value+=val;
-  cost+=pos.cost;
-  rows.push({code,...pos,price,val,sector:stock?.sector||'Non renseigné'});
- }
- return {rows,value,cost,realized,dividends,feesTotal,errors,missing:rows.some(r=>r.val===null)};
+ const rows=[];let value=0,cost=0;
+ for(const [code,p] of Object.entries(pos)){if(!p.qty)continue;const stock=allStocks.find(s=>s.code===code),price=stock?.price>0?stock.price:null,val=price===null?null:p.qty*price;rows.push({code,...p,price,val});if(val!==null)value+=val;cost+=p.cost;}
+ return {rows,value,cost,realized,dividends,errors,missing:rows.some(r=>r.val===null)};
 }
-function savePortfolio(){try{localStorage.setItem(PORT_KEY,JSON.stringify(portOps));return true}catch(e){portEl('portMsg').textContent='Sauvegarde impossible : espace de stockage indisponible.';return false}}
-function renderPortfolio(){
- const c=portfolioCalc();
- const cards=[['Valeur des positions',c.missing?'Partielle : '+money(c.value):money(c.value)],['Coût des positions',money(c.cost)],['Plus-value latente',c.missing?'Non disponible':money(c.value-c.cost)],['Plus-value réalisée',money(c.realized)],['Dividendes encaissés',money(c.dividends)],['Résultat total',c.missing?'Non disponible':money(c.value-c.cost+c.realized+c.dividends)]];
- portEl('portKpis').innerHTML=cards.map(([label,val])=>`<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value">${val}</div></div>`).join('');
- portEl('portPositions').innerHTML=c.rows.length?c.rows.map(r=>`<tr><td>${r.code}</td><td class="num">${fmt(r.qty)}</td><td class="num">${money(r.book/r.qty)}</td><td class="num">${money(r.cost/r.qty)}</td><td class="num">${r.price===null?'N/D':money(r.price)}</td><td class="num">${money(r.cost)}</td><td class="num">${r.val===null?'N/D':money(r.val)}</td><td class="num">${r.val===null?'N/D':money(r.val-r.cost)}</td><td class="num">${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join(''):'<tr><td colspan="9">Aucune position ouverte.</td></tr>';
- const sectors={};for(const r of c.rows)if(r.val!==null)sectors[r.sector]=(sectors[r.sector]||0)+r.val;
- portEl('portSectors').textContent=Object.entries(sectors).sort((a,b)=>b[1]-a[1]).map(([name,val])=>`${name} : ${fmt(val/c.value*100)} %`).join(' · ')||'Aucune donnée.';
- portEl('portHistory').innerHTML=portOps.length?[...portOps].reverse().map(op=>`<tr><td>${op.date}</td><td>${{buy:'Achat',sell:'Vente',dividend:'Dividende'}[op.type]}</td><td>${op.code}</td><td class="num">${op.type==='dividend'?'—':fmt(op.qty)}</td><td class="num">${money(op.type==='dividend'?op.amount:op.price)}</td><td class="num">${money(op.fees||0)}</td><td><button type="button" data-remove="${op.id}" aria-label="Supprimer l'opération">Supprimer</button></td></tr>`).join(''):'<tr><td colspan="7">Aucune opération enregistrée.</td></tr>';
- if(c.errors.length)portEl('portMsg').textContent=c.errors.join(' ; ');
+function savePort(){try{localStorage.setItem(PORT_KEY,JSON.stringify(portOps));return true}catch(e){pe('portMsg').textContent='Sauvegarde locale impossible';return false}}
+function renderPortfolio(){const c=portfolioCalc(),k=[['Valeur',c.missing?'Partielle '+money(c.value):money(c.value)],['Coût',money(c.cost)],['P/L latente',c.missing?'N/D':money(c.value-c.cost)],['P/L réalisée',money(c.realized)],['Dividendes',money(c.dividends)]];
+ pe('portKpis').innerHTML=k.map(([a,b])=>`<div class="kpi-card"><div class="kpi-label">${a}</div><div class="kpi-value">${b}</div></div>`).join('');
+ pe('portPositions').innerHTML=c.rows.map(r=>`<tr><td>${r.code}</td><td>${fmt(r.qty)}</td><td>${money(r.book/r.qty)}</td><td>${money(r.cost/r.qty)}</td><td>${r.price===null?'N/D':money(r.price)}</td><td>${r.val===null?'N/D':money(r.val)}</td><td>${r.val===null?'N/D':money(r.val-r.cost)}</td><td>${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join('')||'<tr><td colspan="8">Aucune position</td></tr>';
+ pe('portHistory').innerHTML=[...portOps].reverse().map(o=>`<tr><td>${o.date}</td><td>${{buy:'Achat',sell:'Vente',dividend:'Dividende'}[o.type]}</td><td>${o.code}</td><td>${o.type==='dividend'?'—':o.qty}</td><td>${money(o.type==='dividend'?o.amount:o.price)}</td><td>${money(o.fees)}</td><td><button type="button" data-remove="${o.id}">Supprimer</button></td></tr>`).join('')||'<tr><td colspan="7">Aucune opération</td></tr>';
 }
-function refreshPortStocks(){const sel=portEl('portCode'),old=sel.value;sel.replaceChildren();allStocks.forEach(s=>{const o=document.createElement('option');o.value=s.code;o.textContent=s.code+' · '+s.name;sel.append(o)});if(allStocks.some(s=>s.code===old))sel.value=old;renderPortfolio()}
-function portTypeChange(){const div=portEl('portType').value==='dividend';['portQtyLabel','portPriceLabel','portFeesLabel'].forEach(id=>{portEl(id).hidden=div});portEl('portDivLabel').hidden=!div;['portQty','portPrice','portFees'].forEach(id=>portEl(id).required=!div);portEl('portDiv').required=div;}
-portEl('portDate').value=new Date().toLocaleDateString('en-CA');
-portEl('portType').addEventListener('change',portTypeChange);
-portEl('portCode').addEventListener('change',()=>{const s=allStocks.find(s=>s.code===portEl('portCode').value);if(s)portEl('portPrice').value=s.price});
-portEl('portForm').addEventListener('submit',e=>{
- e.preventDefault();const type=portEl('portType').value,code=portEl('portCode').value,date=portEl('portDate').value;
- const qty=Number(portEl('portQty').value),price=Number(portEl('portPrice').value),fees=Number(portEl('portFees').value),amount=Number(portEl('portDiv').value);
- const msg=portEl('portMsg');msg.textContent='';
- if(!allStocks.some(s=>s.code===code)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))){msg.textContent='Sélectionnez un titre et une date valides.';return}
- if(type==='dividend'?(!Number.isFinite(amount)||amount<=0):(!Number.isSafeInteger(qty)||qty<=0||!Number.isFinite(price)||price<=0||!Number.isFinite(fees)||fees<0)){msg.textContent='Vérifiez les montants et la quantité entière positive.';return}
- const op={id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),type,code,date,qty:type==='dividend'?0:qty,price:type==='dividend'?0:price,fees:type==='dividend'?0:fees,amount:type==='dividend'?amount:0};
- const next=[...portOps,op];
- // Les opérations sont saisies dans l'ordre chronologique pour un PRU cohérent.
- if(portOps.length&&date<portOps[portOps.length-1].date){msg.textContent='Saisissez les opérations par ordre chronologique (date antérieure à la dernière opération).';return}
- if(type==='sell'){const pos=portfolioCalc().rows.find(r=>r.code===code);if(!pos||pos.qty<qty){msg.textContent='Quantité vendue supérieure aux titres détenus.';return}}
- portOps=next;if(savePortfolio()){renderPortfolio();msg.textContent='Opération enregistrée.';portEl('portForm').reset();portEl('portDate').value=new Date().toLocaleDateString('en-CA');portTypeChange()}
+function refreshPortStocks(){const sel=pe('portCode'),old=sel.value;sel.replaceChildren();allStocks.forEach(s=>{const o=document.createElement('option');o.value=s.code;o.textContent=s.code+' · '+s.name;sel.append(o)});if(allStocks.some(s=>s.code===old))sel.value=old;renderPortfolio();}
+function typeChange(){const div=pe('portType').value==='dividend';for(const id of ['qtyLabel','priceLabel','feesLabel'])pe(id).hidden=div;pe('divLabel').hidden=!div;for(const id of ['portQty','portPrice','portFees'])pe(id).required=!div;pe('portDiv').required=div;}
+pe('portDate').value=new Date().toLocaleDateString('en-CA');pe('portType').addEventListener('change',typeChange);
+pe('portForm').addEventListener('submit',e=>{e.preventDefault();const type=pe('portType').value,code=pe('portCode').value,date=pe('portDate').value,qty=Number(pe('portQty').value),price=Number(pe('portPrice').value),fees=Number(pe('portFees').value),amount=Number(pe('portDiv').value),msg=pe('portMsg');msg.textContent='';
+ if(!allStocks.some(s=>s.code===code)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))){msg.textContent='Titre ou date invalide';return}
+ if(type==='dividend'?(!Number.isFinite(amount)||amount<=0):(!Number.isSafeInteger(qty)||qty<=0||!Number.isFinite(price)||price<=0||!Number.isFinite(fees)||fees<0)){msg.textContent='Montants invalides';return}
+ if(portOps.length&&date<portOps[portOps.length-1].date){msg.textContent='Saisissez les opérations dans l’ordre chronologique';return}
+ if(type==='sell'&&(portfolioCalc().rows.find(r=>r.code===code)?.qty||0)<qty){msg.textContent='Quantité détenue insuffisante';return}
+ portOps.push({id:String(Date.now())+Math.random(),type,code,date,qty:type==='dividend'?0:qty,price:type==='dividend'?0:price,fees:type==='dividend'?0:fees,amount:type==='dividend'?amount:0});if(savePort()){renderPortfolio();msg.textContent='Opération enregistrée';pe('portForm').reset();pe('portDate').value=new Date().toLocaleDateString('en-CA');typeChange();}
 });
-portEl('portHistory').addEventListener('click',e=>{const btn=e.target.closest('[data-remove]');if(!btn)return;const id=btn.dataset.remove;if(!confirm('Supprimer cette opération et recalculer le portefeuille ?'))return;const next=portOps.filter(o=>o.id!==id);if(portfolioCalc(next).errors.length){portEl('portMsg').textContent='Suppression impossible : elle rendrait une vente incohérente.';return}portOps=next;savePortfolio();renderPortfolio()});
-function downloadPort(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-portEl('portExport').addEventListener('click',()=>downloadPort('portefeuille-brvm.json',JSON.stringify({version:1,operations:portOps},null,2),'application/json'));
-portEl('portCsv').addEventListener('click',()=>{const lines=[['date','type','code','quantite','prix_fcfa','frais_fcfa','dividende_net_fcfa'],...portOps.map(o=>[o.date,o.type,o.code,o.qty,o.price,o.fees,o.amount])];downloadPort('operations-brvm.csv','\ufeff'+lines.map(row=>row.join(';')).join('\r\n'),'text/csv;charset=utf-8')});
-portEl('portImport').addEventListener('click',()=>portEl('portFile').click());
-portEl('portFile').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error('Fichier trop volumineux');const raw=JSON.parse(await f.text());if(raw.version!==1||!Array.isArray(raw.operations)||raw.operations.length>10000)throw Error('Format de sauvegarde incorrect');const ops=raw.operations.map(o=>({id:String(o.id),type:o.type,code:o.code,date:o.date,qty:Number(o.qty),price:Number(o.price),fees:Number(o.fees),amount:Number(o.amount)}));for(const o of ops){if(!['buy','sell','dividend'].includes(o.type)||!allStocks.some(s=>s.code===o.code)||!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||!Number.isFinite(Date.parse(o.date))||!Number.isFinite(o.fees)||o.fees<0||(o.type==='dividend'?(!Number.isFinite(o.amount)||o.amount<=0):(!Number.isSafeInteger(o.qty)||o.qty<=0||!Number.isFinite(o.price)||o.price<=0)))throw Error('Opération invalide')};if(ops.some((o,i)=>i&&o.date<ops[i-1].date)||portfolioCalc(ops).errors.length)throw Error('Chronologie ou ventes incohérentes');if(!confirm('Remplacer toutes les opérations actuelles par cette sauvegarde ?'))return;portOps=ops;savePortfolio();renderPortfolio();portEl('portMsg').textContent='Sauvegarde importée.'}catch(err){portEl('portMsg').textContent='Import refusé : '+err.message}finally{e.target.value=''}});
+pe('portHistory').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;const next=portOps.filter(o=>o.id!==b.dataset.remove);if(portfolioCalc(next).errors.length){pe('portMsg').textContent='Suppression incompatible avec une vente';return}if(confirm('Supprimer cette opération ?')){portOps=next;savePort();renderPortfolio();}});
+function downloadPort(){const u=URL.createObjectURL(new Blob([JSON.stringify({version:2,operations:portOps},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='portefeuille-brvm.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+pe('portExport').addEventListener('click',downloadPort);pe('portImport').addEventListener('click',()=>pe('portFile').click());
+pe('portFile').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error('Fichier trop volumineux');const raw=JSON.parse(await f.text()),ops=raw.operations;if(![1,2].includes(raw.version)||!Array.isArray(ops)||ops.length>10000)throw Error('Format invalide');for(const o of ops){if(!['buy','sell','dividend'].includes(o.type)||!allStocks.some(s=>s.code===o.code)||!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||!Number.isFinite(Date.parse(o.date))||(o.type==='dividend'?!(o.amount>0):(!Number.isSafeInteger(o.qty)||o.qty<=0||!(o.price>0)||!(o.fees>=0))))throw Error('Opération invalide');}if(ops.some((o,i)=>i&&o.date<ops[i-1].date)||portfolioCalc(ops).errors.length)throw Error('Historique incohérent');if(confirm('Remplacer votre portefeuille ?')){portOps=ops;savePort();renderPortfolio();}}catch(err){pe('portMsg').textContent='Import refusé : '+err.message}finally{e.target.value=''}});
+function movingLast(v,n){return v.length<n?'N/D':money(v.slice(-n).reduce((a,b)=>a+Number(b),0)/n)}
+function updateHistoryChart(){if(!selectedStock)return;const full=selectedStock.history.map(Number).filter(v=>Number.isFinite(v)&&v>0),period=pe('chartPeriod').value,size=period==='all'?full.length:Number(period),values=full.slice(-size),offset=full.length-values.length;
+ if(!values.length){pe('chartContainer').textContent='Historique indisponible';pe('chartInfo').textContent='Lancez la mise à jour des données';return}
+ const lines=[{name:'Cours',color:'#38bdf8',data:values}];for(const [n,color] of [[20,'#f59e0b'],[50,'#22c55e'],[200,'#e879f9']])lines.push({name:'MM'+n,color,data:values.map((_,i)=>offset+i+1<n?null:full.slice(offset+i+1-n,offset+i+1).reduce((a,b)=>a+b,0)/n)});
+ const all=lines.flatMap(l=>l.data.filter(v=>v!==null)),min=Math.min(...all),max=Math.max(...all),range=max-min||1,W=720,H=240,L=58,R=12,T=24,B=25,x=i=>L+(values.length===1?0:i/(values.length-1))*(W-L-R),y=v=>H-B-(v-min)/range*(H-T-B);
+ const paths=lines.map(l=>{let d='';l.data.forEach((v,i)=>{if(v!==null)d+=(d?' L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)});return d?`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="2"/>`:''}).join('');
+ pe('chartContainer').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Historique et moyennes mobiles">${paths}${lines.map((l,i)=>`<text x="${L+i*105}" y="14" fill="${l.color}" font-size="12">${l.name}</text>`).join('')}</svg>`;
+ pe('chartInfo').textContent=`${values.length} séances affichées / ${full.length} disponibles · MM20 ${movingLast(full,20)} · MM50 ${movingLast(full,50)} · MM200 ${movingLast(full,200)}${full.length<200?' · Historique incomplet':''}`;
+}
+pe('chartPeriod').addEventListener('change',updateHistoryChart);
+async function refreshHistory(){const btn=pe('refreshHistoryBtn');btn.disabled=true;try{const res=await fetch('./data.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('Fichier indisponible');const raw=await res.json(),list=raw.stocks||raw;if(!Array.isArray(list))throw Error('Format invalide');for(const item of list){const s=allStocks.find(x=>x.code===item.code);if(s&&Array.isArray(item.history)&&item.history.length){s.history=item.history;s.history_dates=item.history_dates||[];}}updateHistoryChart();pe('chartInfo').textContent+=' · Fichier publié relu. Pour de nouvelles séances, exécuter GitHub Actions.';}catch(e){pe('chartInfo').textContent='Actualisation impossible : '+e.message}finally{btn.disabled=false}}
+pe('refreshHistoryBtn').addEventListener('click',refreshHistory);
+refreshPortStocks();
 
-  refreshPortStocks();
 
-  async function refreshHistoryFromPublishedData(){
-    const btn=document.getElementById('refreshHistoryBtn');
-    const status=document.getElementById('refreshHistoryStatus');
-    btn.disabled=true;status.textContent='Vérification du dernier historique publié…';
-    try{
-      const res=await fetch('./data.json?refresh='+Date.now(),{cache:'no-store'});
-      if(!res.ok)throw Error('Impossible de lire data.json');
-      const raw=await res.json();const list=Array.isArray(raw)?raw:raw.stocks;
-      if(!Array.isArray(list)||!list.length)throw Error('Historique publié vide');
-      const before=selectedStock?.history?.length||0;
-      let updated=0;
-      for(const item of list){
-        const stock=allStocks.find(s=>s.code===item.code);
-        if(!stock||!Array.isArray(item.history)||!item.history.length)continue;
-        const vals=item.history.map(Number);
-        if(vals.some(v=>!Number.isFinite(v)||v<=0))continue;
-        stock.history=vals;
-        stock.history_dates=Array.isArray(item.history_dates)?item.history_dates:[];
-        updated++;
-      }
-      if(selectedStock)updateHistoryChart();
-      const after=selectedStock?.history?.length||0;
-      status.textContent=`Fichier publié relu : ${updated} titre(s) actualisé(s). ${before} → ${after} séances pour le titre sélectionné. ${after<=before?'Aucune séance supplémentaire publiée. Lancez le workflow GitHub Actions « Mise a jour horaire BRVM » pour récupérer de nouvelles données.':''}`;
-    }catch(e){status.textContent='Actualisation impossible : '+e.message+'. Vérifiez la connexion et la publication de data.json.';}
-    finally{btn.disabled=false;}
+  function refreshLastUpdateLabel(){
+    const el=document.getElementById('lastUpdate');
+    if(!el?.dataset.timestamp)return;
+    const t=new Date(el.dataset.timestamp),age=Date.now()-t.getTime();
+    const stamp=new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(t);
+    const elapsed=age>=0?(age<3600000?Math.floor(age/60000)+' min':Math.floor(age/3600000)+' h'):'horodatage futur';
+    el.textContent='Dernière '+el.dataset.kind+' : '+stamp+' UTC · '+elapsed;
+    el.title='Horodatage de récupération des données, pas une garantie de cours en temps réel.';
+    el.style.borderColor=age>7200000?'var(--amber)':'var(--border)';
   }
-  document.getElementById('refreshHistoryBtn').addEventListener('click',refreshHistoryFromPublishedData);
+  setInterval(refreshLastUpdateLabel,60000);
 
-  document.getElementById("chartPeriod").addEventListener("change",updateHistoryChart);
   loadData();
 </script>
 </body>

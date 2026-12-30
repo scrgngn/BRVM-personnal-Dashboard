@@ -158,28 +158,24 @@ def scrape_brvm():
 
 
 def fetch_history(code):
-    """Clôtures réelles par séance; aucun remplissage artificiel."""
-    url = f"https://brvmdata.com/telechargements/actions/{code.lower()}.csv"
     try:
-        response = requests.get(url, timeout=25, headers={"User-Agent":"BRVM-personnal-Dashboard/2.0"})
+        url = f"https://brvmdata.com/telechargements/actions/{code.lower()}.csv"
+        response = requests.get(url, timeout=25)
         response.raise_for_status()
         rows = csv.DictReader(io.StringIO(response.content.decode("utf-8-sig")))
-        by_date = {}
+        values = {}
         for row in rows:
             date = (row.get("session_date") or "").strip()
             raw = row.get("close_xof") or row.get("adj_close_xof")
-            if not date or not raw:
-                continue
-            try:
-                value = float(str(raw).replace(" ", "").replace(",", "."))
-                if value > 0 and value < 1e9:
-                    by_date[date] = value
-            except ValueError:
-                continue
-        dates = sorted(by_date)[-400:]
-        return [by_date[d] for d in dates], dates
+            if date and raw:
+                try:
+                    price = float(str(raw).replace(" ", "").replace(",", "."))
+                    if 0 < price < 1e9: values[date] = price
+                except ValueError: pass
+        dates = sorted(values)[-400:]
+        return [values[d] for d in dates], dates
     except Exception as exc:
-        print(f"Historique indisponible pour {code}: {exc}")
+        print(f"Historique non disponible pour {code}: {exc}")
         return [], []
 
 def main():
@@ -199,11 +195,9 @@ def main():
         volume = live.get("volume") if "volume" in live else old.get("volume", 0)
         name = live.get("name") or old.get("name") or base["name"]
 
-        historical, history_dates = fetch_history(code)
-        # Les anciens points sans dates ne sont pas assimilés à 200 séances réelles.
-        history = historical if historical else list(old.get("history", []))[-400:]
-        history_dates = history_dates if historical else old.get("history_dates", [])
-
+        fetched, dates = fetch_history(code)
+        history = fetched if fetched else list(old.get("history", []))[-400:]
+        history_dates = dates if fetched else old.get("history_dates", [])
         rsi = compute_rsi(history) if len(history) >= 3 else old.get("rsi", 50.0)
 
         final_stocks.append({
@@ -224,8 +218,19 @@ def main():
     now_utc = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
     status_label = f"{now_utc} ({len(live_map)}/{len(final_stocks)} en direct)" if live_map else f"Catalogue complet ({len(final_stocks)} titres)"
 
+    checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    previous_meta = {}
+    if os.path.exists(DATA_FILE):
+        try:
+            with open(DATA_FILE, "r", encoding="utf-8") as source:
+                previous_meta = json.load(source)
+        except (OSError, ValueError):
+            pass
     payload = {
         "updated_at": status_label,
+        "checked_at_utc": checked_at,
+        "quotes_updated_at_utc": checked_at if live_map else previous_meta.get("quotes_updated_at_utc"),
+        "quotes_updated_count": len(live_map),
         "stocks": final_stocks
     }
 
