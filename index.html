@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070c16" />
   <meta name="color-scheme" content="dark" />
   <meta name="description" content="Tableau de bord interactif des actions cotées à la BRVM : portefeuille avec répartition graphique, simulateur de dividendes, cours, RSI 14, PER, rendement et score d'aide à la décision." />
-  <title>BRVM — Portefeuille, Dividendes &amp; Marché</title>
+  <title>BRVM — Portefeuille, Marché &amp; Dividendes</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <style>
@@ -240,14 +240,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 300px;
+      min-height: 320px;
       background: radial-gradient(500px 200px at 50% 0%, rgba(56, 189, 248, .07), transparent 70%), #070d1a;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
     }
 
-    .pie-box svg { width: 100%; max-width: 340px; height: auto; }
+    .pie-box svg { width: 100%; max-width: 420px; height: auto; }
 
     .pie-empty {
       text-align: center;
@@ -671,7 +671,7 @@
   <div class="header-top">
     <div class="brand">
       <span class="brand-badge">BRVM</span>
-      <div><h1>Portefeuille · Dividendes · Marché</h1></div>
+      <div><h1>Portefeuille · Marché · Dividendes</h1></div>
     </div>
     <div class="status-pill" id="marketPhase" aria-live="polite">Statut horaire BRVM…</div>
     <div class="status-pill" id="lastUpdate" role="status" aria-live="polite">Dernière mise à jour : non renseignée</div>
@@ -688,7 +688,7 @@
   <section class="page" id="pagePortfolio">
     <div class="portfolio">
       <h2>💼 Mon portefeuille</h2>
-      <p class="note">Données privées dans ce navigateur. CMP hors frais, PRU frais inclus. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel). Prix : le point ou la virgule tapé = décimales (« 145.745 » = 145,745 FCFA), espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
+      <p class="note">Données privées dans ce navigateur. CMP hors frais, PRU frais inclus. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel), avec le poids en % à l’extérieur de chaque part. Prix : le point ou la virgule tapé = décimales (« 145.745 » = 145,745 FCFA), espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
 
       <div class="kpi-grid" id="portKpis"></div>
 
@@ -749,51 +749,7 @@
     </div>
   </section>
 
-  <!-- ══════════ PAGE 2 : DIVIDENDES ══════════ -->
-  <section class="page" id="pageDividendes" hidden>
-    <div class="portfolio">
-      <h2>💰 Simulateur de dividendes</h2>
-      <p class="note">Projette les revenus d’un investissement sur un nombre d’années choisi, à partir du rendement dividende actuel du titre (dernier dividende publié ÷ cours du jour) et du cours actuel, tous deux supposés constants. Les dividendes réels varient d’un exercice à l’autre : c’est une estimation, pas un engagement de rendement.</p>
-
-      <div class="port-form" style="margin-bottom:6px;">
-        <label>Titre<select id="divTicker" required></select></label>
-        <label>Investissement FCFA
-          <input id="divAmount" type="text" inputmode="decimal" value="500000" />
-          <small class="field-echo" id="divAmountEcho"></small>
-        </label>
-        <label>Durée (années)<input id="divYears" type="number" min="1" max="30" step="1" value="5" /></label>
-        <label style="justify-content:flex-end;">
-          <span>&nbsp;</span>
-          <span style="display:flex;align-items:center;gap:9px;min-height:42px;">
-            <input type="checkbox" id="divReinvest" checked />
-            <span style="font-size:12.5px;color:var(--text);">Réinvestir les dividendes</span>
-          </span>
-        </label>
-      </div>
-      <p id="divMsg" class="note" role="status"></p>
-    </div>
-
-    <section class="kpi-grid" id="divKpis"></section>
-
-    <div class="portfolio">
-      <h3>Dividendes projetés, année par année</h3>
-      <div class="div-chart" id="divChart"></div>
-      <div class="table-wrap" style="margin-top:14px;margin-bottom:0;">
-        <table>
-          <thead><tr><th>Année</th><th class="num">Titres détenus</th><th class="num">Dividende de l’année</th><th class="num">Cumul dividendes</th><th class="num">Valeur des titres</th></tr></thead>
-          <tbody id="divRows"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="portfolio">
-      <h3>Meilleurs rendements du dividende</h3>
-      <p class="note">Touchez un titre pour le charger dans le simulateur ci-dessus. Rendement = dividende publié ÷ cours actuel.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;" id="divTopList"></div>
-    </div>
-  </section>
-
-  <!-- ══════════ PAGE 3 : MARCHÉ ══════════ -->
+  <!-- ══════════ PAGE 2 : MARCHÉ ══════════ -->
   <section class="page" id="pageMarche" hidden>
     <section class="kpi-grid" id="marketSummary">
       <div class="kpi-card">
@@ -917,18 +873,62 @@
       </p>
     </footer>
   </section>
+
+  <!-- ══════════ PAGE 3 : DIVIDENDES ══════════ -->
+  <section class="page" id="pageDividendes" hidden>
+    <div class="portfolio">
+      <h2>💰 Simulateur de dividendes</h2>
+      <p class="note">Projette les revenus d’un investissement sur un nombre d’années choisi, à partir du rendement dividende actuel du titre (dernier dividende publié ÷ cours du jour) et du cours actuel, tous deux supposés constants. Les dividendes réels varient d’un exercice à l’autre : c’est une estimation, pas un engagement de rendement.</p>
+
+      <div class="port-form" style="margin-bottom:6px;">
+        <label>Titre<select id="divTicker" required></select><small class="field-echo" aria-hidden="true"></small></label>
+        <label>Investissement FCFA
+          <input id="divAmount" type="text" inputmode="decimal" value="500000" />
+          <small class="field-echo" id="divAmountEcho"></small>
+        </label>
+        <label>Durée (années)<input id="divYears" type="number" min="1" max="30" step="1" value="5" /><small class="field-echo" aria-hidden="true"></small></label>
+        <label style="justify-content:flex-end;">
+          <span>&nbsp;</span>
+          <span style="display:flex;align-items:center;gap:9px;min-height:42px;">
+            <input type="checkbox" id="divReinvest" checked />
+            <span style="font-size:12.5px;color:var(--text);">Réinvestir les dividendes</span>
+          </span>
+        </label>
+      </div>
+      <p id="divMsg" class="note" role="status"></p>
+    </div>
+
+    <section class="kpi-grid" id="divKpis"></section>
+
+    <div class="portfolio">
+      <h3>Dividendes projetés, année par année</h3>
+      <div class="div-chart" id="divChart"></div>
+      <div class="table-wrap" style="margin-top:14px;margin-bottom:0;">
+        <table>
+          <thead><tr><th>Année</th><th class="num">Titres détenus</th><th class="num">Dividende de l’année</th><th class="num">Cumul dividendes</th><th class="num">Valeur des titres</th></tr></thead>
+          <tbody id="divRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="portfolio">
+      <h3>Meilleurs rendements du dividende</h3>
+      <p class="note">Touchez un titre pour le charger dans le simulateur ci-dessus. Rendement = dividende publié ÷ cours actuel.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;" id="divTopList"></div>
+    </div>
+  </section>
 </main>
 
-<!-- Barre de navigation -->
+<!-- Barre de navigation : Portefeuille · Marché BRVM · Dividendes -->
 <nav class="nav-bar" aria-label="Navigation principale">
   <button class="nav-btn" data-page="pagePortfolio" id="navPortfolio" aria-selected="true">
     <span class="nav-ico">💼</span> Portefeuille
   </button>
-  <button class="nav-btn" data-page="pageDividendes" id="navDividendes" aria-selected="false">
-    <span class="nav-ico">💰</span> Dividendes
-  </button>
   <button class="nav-btn" data-page="pageMarche" id="navMarche" aria-selected="false">
     <span class="nav-ico">📈</span> Marché BRVM
+  </button>
+  <button class="nav-btn" data-page="pageDividendes" id="navDividendes" aria-selected="false">
+    <span class="nav-ico">💰</span> Dividendes
   </button>
 </nav>
 
@@ -958,8 +958,8 @@
   let favOnly = false;
   let favorites = JSON.parse(localStorage.getItem("brvm_favs") || "[]");
 
-  /* ---------- Navigation 3 pages ---------- */
-  const PAGES = ['pagePortfolio', 'pageDividendes', 'pageMarche'];
+  /* ---------- Navigation 3 pages : Portefeuille → Marché → Dividendes ---------- */
+  const PAGES = ['pagePortfolio', 'pageMarche', 'pageDividendes'];
   function switchPage(id) {
     for (const p of PAGES) pe(p).hidden = p !== id;
     document.querySelectorAll('.nav-btn').forEach(b => {
@@ -978,8 +978,8 @@
   }
   window.addEventListener('hashchange', pageFromHash);
   pe('navPortfolio').addEventListener('click', () => switchPage('pagePortfolio'));
-  pe('navDividendes').addEventListener('click', () => switchPage('pageDividendes'));
   pe('navMarche').addEventListener('click', () => switchPage('pageMarche'));
+  pe('navDividendes').addEventListener('click', () => switchPage('pageDividendes'));
 
   function computeScore(s) {
     let score = 50;
@@ -1315,7 +1315,8 @@ function renderPortfolio(){const c=portfolioCalc(),k=[['Valeur',c.missing?'Parti
  renderPie();
 }
 
-/* Camembert pondéré : chaque position pèse sa valeur de marché (quantité × cours actuel). */
+/* Camembert pondéré : chaque position pèse sa valeur de marché (quantité × cours actuel).
+   Le poids en % de chaque part est inscrit À L'EXTÉRIEUR de l'anneau. */
 const PIE_COLORS=['#38bdf8','#34d399','#fbbf24','#f87171','#c084fc','#fb923c','#2dd4bf','#e879f9','#a3e635','#facc15','#60a5fa','#f43f5e','#4ade80','#f97316','#a78bfa','#22d3ee'];
 function renderPie(){
   const c=portfolioCalc();
@@ -1337,13 +1338,14 @@ function renderPie(){
     return;
   }
 
-  const W=320,H=320,cx=W/2,cy=H/2,R=150,r=88;
+  const W=420,H=340,cx=W/2,cy=H/2,R=132,r=84,LR=R+20;
   if(priced.length===1){
     const col=PIE_COLORS[0];
     box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition du portefeuille">
       <circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${col}" stroke-width="${R-r}"/>
       <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700">${money(c.value)}</text>
       <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#94a3b8" font-size="11">valeur du portefeuille</text>
+      <text x="${cx}" y="${cy-R-4}" text-anchor="middle" fill="${col}" font-size="13.5" font-weight="750">100 %</text>
     </svg>`;
     return;
   }
@@ -1359,6 +1361,13 @@ function renderPie(){
     const xj=cx+r*Math.cos(start), yj=cy+r*Math.sin(start);
     const col=PIE_COLORS[i%PIE_COLORS.length];
     svg+=`<path d="M${x1.toFixed(2)},${y1.toFixed(2)} A${R},${R} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)} L${xi.toFixed(2)},${yi.toFixed(2)} A${r},${r} 0 ${large} 0 ${xj.toFixed(2)},${yj.toFixed(2)} Z" fill="${col}" stroke="#070c16" stroke-width="2"/>`;
+
+    /* Étiquette externe : code + poids en % au milieu angulaire de la part. */
+    const mid=start+ang/2, cs=Math.cos(mid), sn=Math.sin(mid);
+    const lx=cx+LR*cs, ly=cy+LR*sn;
+    const anchor=cs>0.12?'start':(cs<-0.12?'end':'middle');
+    const dy=sn<-0.6?-4:(sn>0.6?11:4);
+    svg+=`<text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anchor}" fill="${col}" font-size="12.5" font-weight="750">${p.code} ${fmt(p.val/total*100)} %</text>`;
     start=end;
   });
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition du portefeuille">
