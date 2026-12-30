@@ -385,6 +385,8 @@
       color: var(--muted);
     }
   
+.period-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.period-picker select{min-width:150px}
 /* Gestionnaire de portefeuille */
 .portfolio {margin:18px 0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px}
 .portfolio h2{font-size:20px;margin-bottom:8px}.portfolio .hint{color:var(--muted);font-size:12px;margin-bottom:14px}
@@ -456,7 +458,7 @@
     <div class="detail-grid">
       <div class="panel">
         <h3>Historique des cours (jusqu’à 200 séances) · MM20 / MM50 / MM200</h3>
-        <div class="chart-box" id="chartContainer"></div><p id="chartInfo" style="font-size:12px;color:var(--muted);margin-top:8px"></p>
+        <div class="period-picker"><label for="chartPeriod">Période du graphique</label><select id="chartPeriod"><option value="20">20 séances</option><option value="50">50 séances</option><option value="100">100 séances</option><option value="200" selected>200 séances</option><option value="all">Tout l’historique disponible</option></select><button type="button" id="refreshHistoryBtn">Actualiser l’historique</button></div><p id="refreshHistoryStatus" class="port-msg" role="status" aria-live="polite"></p><div class="chart-box" id="chartContainer"></div><p id="chartInfo" style="font-size:12px;color:var(--muted);margin-top:8px"></p>
         <div class="metric-list">
           <div class="metric-item">
             <span>RSI (14 séances)</span>
@@ -507,8 +509,8 @@
 <label id="portDivLabel" hidden>Dividende net reçu (FCFA)<input id="portDiv" type="number" min="0.01" step="0.01"></label>
 <div style="align-self:end"><button class="primary" type="submit">Enregistrer</button></div>
 </form><p class="port-msg" id="portMsg" role="status" aria-live="polite"></p>
-<h3 class="port-section-title">Mes positions</h3>
-<div class="table-wrap"><table><thead><tr><th>Action</th><th class="num">Quantité</th><th class="num">PRU</th><th class="num">Cours</th><th class="num">Coût restant</th><th class="num">Valeur</th><th class="num">P/L latente</th><th class="num">Poids</th></tr></thead><tbody id="portPositions"></tbody></table></div>
+<h3 class="port-section-title">Mes positions</h3><p class="hint">CMP = coût moyen pondéré des achats hors frais ; PRU = coût moyen des titres restants, frais d’achat inclus. Les ventes réduisent les coûts selon la moyenne pondérée.</p>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th class="num">Quantité</th><th class="num">CMP hors frais</th><th class="num">PRU frais inclus</th><th class="num">Cours</th><th class="num">Coût restant</th><th class="num">Valeur</th><th class="num">P/L latente</th><th class="num">Poids</th></tr></thead><tbody id="portPositions"></tbody></table></div>
 <h3 class="port-section-title">Répartition par secteur</h3><div id="portSectors" class="port-tag"></div>
 <h3 class="port-section-title">Historique des opérations</h3>
 <div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Action</th><th class="num">Qté</th><th class="num">Prix / Montant</th><th class="num">Frais</th><th>Action</th></tr></thead><tbody id="portHistory"></tbody></table></div>
@@ -631,7 +633,8 @@
         rsi: Number(item.rsi || 50),
         per: Number(item.per || 10),
         yield: Number(item.yield || item.rendement || 0),
-        history: Array.isArray(item.history) && item.history.length ? item.history : [Number(item.price || 1000)]
+        history: Array.isArray(item.history) ? item.history : [],
+        history_dates: Array.isArray(item.history_dates) ? item.history_dates : []
       }));
       dot.classList.add("live");
       txt.textContent = "Données synchronisées (" + (raw.updated_at || "BRVM") + ")";
@@ -778,15 +781,21 @@
 
 
   function movingLast(values,period){if(values.length<period)return 'N/D';return formatNumber(Math.round(values.slice(-period).reduce((a,b)=>a+Number(b),0)/period))+' FCFA';}
-  function renderHistoryChart(raw){
-    const vals=raw.slice(-200).map(Number).filter(v=>Number.isFinite(v)&&v>0);
-    if(!vals.length)return '<p style="padding:15px">Historique indisponible.</p>';
+  function renderHistoryChart(raw, period='200'){
+    const full=(Array.isArray(raw)?raw:[]).map(Number).filter(v=>Number.isFinite(v)&&v>0);
+    if(!full.length)return '<p style="padding:15px">Historique indisponible : lancez la mise à jour des données.</p>';
+    const size=period==='all'?full.length:Math.max(1,Number(period)||200);
+    const vals=full.slice(-size),offset=full.length-vals.length;
     const lines=[{name:'Cours',color:'#38bdf8',data:vals}];
-    for(const [period,color] of [[20,'#f59e0b'],[50,'#22c55e'],[200,'#e879f9']]){
-      lines.push({name:'MM'+period,color,data:vals.map((_,i)=>i+1<period?null:vals.slice(i+1-period,i+1).reduce((a,b)=>a+b,0)/period)});
+    for(const [n,color] of [[20,'#f59e0b'],[50,'#22c55e'],[200,'#e879f9']]){
+      lines.push({name:'MM'+n,color,data:vals.map((_,i)=>{
+        const end=offset+i+1;
+        return end<n?null:full.slice(end-n,end).reduce((a,b)=>a+b,0)/n;
+      })});
     }
-    const all=lines.flatMap(l=>l.data.filter(v=>v!==null));const min=Math.min(...all),max=Math.max(...all),range=max-min||1;
-    const W=760,H=240,left=52,right=12,top=24,bottom=28;
+    const all=lines.flatMap(l=>l.data.filter(v=>v!==null));
+    const min=Math.min(...all),max=Math.max(...all),range=max-min||1;
+    const W=760,H=240,left=58,right=14,top=24,bottom=28;
     const x=i=>left+(vals.length===1?0:i/(vals.length-1))*(W-left-right);
     const y=v=>H-bottom-(v-min)/range*(H-top-bottom);
     const esc=n=>Number(n).toFixed(1);
@@ -796,10 +805,20 @@
     }).join('');
     const legend=lines.map((l,i)=>`<text x="${left+i*112}" y="13" fill="${l.color}" font-size="12">${l.name}</text>`).join('');
     const grid=[0,.5,1].map(t=>{const v=min+t*range,yy=y(v);return `<line x1="${left}" y1="${yy}" x2="${W-right}" y2="${yy}" stroke="#334155" stroke-dasharray="3 5"/><text x="2" y="${yy+4}" font-size="11" fill="#94a3b8">${Math.round(v).toLocaleString('fr-FR')}</text>`}).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Cours et moyennes mobiles sur ${vals.length} séances">${grid}${paths}${legend}<text x="${left}" y="${H-6}" font-size="11" fill="#94a3b8">Début</text><text x="${W-52}" y="${H-6}" font-size="11" fill="#94a3b8">Récent</text></svg>`;
+    const point=vals.length===1?`<circle cx="${x(0)}" cy="${y(vals[0])}" r="4" fill="#38bdf8"/>`:'';
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Cours et moyennes mobiles sur ${vals.length} séances">${grid}${paths}${point}${legend}<text x="${left}" y="${H-6}" font-size="11" fill="#94a3b8">Ancien</text><text x="${W-52}" y="${H-6}" font-size="11" fill="#94a3b8">Récent</text></svg>`;
   }
-
-
+  function updateHistoryChart(){
+    if(!selectedStock)return;
+    const n=selectedStock.history.length;
+    const period=document.getElementById('chartPeriod').value;
+    document.getElementById('chartContainer').innerHTML=renderHistoryChart(selectedStock.history,period);
+    const visible=period==='all'?n:Math.min(n,Number(period));
+    const dates=selectedStock.history_dates||[];
+    const range=dates.length===n&&visible?` · Du ${dates[n-visible]} au ${dates[n-1]}`:'';
+    const shortage=n<200?' · Historique incomplet : la MM200 exige 200 clôtures réelles.':'';
+    document.getElementById('chartInfo').textContent=`${visible} séance(s) affichée(s) sur ${n} disponible(s)${range} · MM20 : ${movingLast(selectedStock.history,20)} · MM50 : ${movingLast(selectedStock.history,50)} · MM200 : ${movingLast(selectedStock.history,200)}${shortage}`;
+  }
   function openDetail(code) {
     selectedStock = allStocks.find(s => s.code === code);
     if (!selectedStock) return;
@@ -816,8 +835,7 @@
     chgEl.textContent = `${sign}${selectedStock.change.toFixed(2)} %`;
     chgEl.className = "badge " + (selectedStock.change > 0 ? "pos" : (selectedStock.change < 0 ? "neg" : "neu"));
 
-    document.getElementById("chartContainer").innerHTML = renderHistoryChart(selectedStock.history);
-    document.getElementById("chartInfo").textContent = `${selectedStock.history.length} séances disponibles · MM20 : ${movingLast(selectedStock.history,20)} · MM50 : ${movingLast(selectedStock.history,50)} · MM200 : ${movingLast(selectedStock.history,200)}.`;
+    updateHistoryChart();
     document.getElementById("detRsi").textContent = selectedStock.rsi.toFixed(1);
     document.getElementById("detPer").textContent = selectedStock.per ? selectedStock.per.toFixed(1) + "x" : "N/D";
     document.getElementById("detYield").textContent = selectedStock.yield ? selectedStock.yield.toFixed(1) + " %" : "N/D";
@@ -883,15 +901,16 @@ const fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(n);
 function portfolioCalc(ops=portOps){
  const positions={}, errors=[];let realized=0, dividends=0, feesTotal=0;
  for(const op of ops){
-  if(!positions[op.code])positions[op.code]={qty:0,cost:0};
+  if(!positions[op.code])positions[op.code]={qty:0,cost:0,book:0};
   const pos=positions[op.code];feesTotal+=op.fees||0;
-  if(op.type==='buy'){pos.qty+=op.qty;pos.cost+=op.qty*op.price+op.fees;}
+  if(op.type==='buy'){pos.qty+=op.qty;pos.cost+=op.qty*op.price+op.fees;pos.book+=op.qty*op.price;}
   else if(op.type==='sell'){
    if(op.qty>pos.qty){errors.push('Vente supérieure à la quantité détenue : '+op.code);continue;}
    const removed=pos.cost*op.qty/pos.qty;
+   const removedBook=pos.book*op.qty/pos.qty;
    realized+=op.qty*op.price-op.fees-removed;
-   pos.cost-=removed;pos.qty-=op.qty;
-   if(!pos.qty)pos.cost=0;
+   pos.cost-=removed;pos.book-=removedBook;pos.qty-=op.qty;
+   if(!pos.qty){pos.cost=0;pos.book=0;}
   }else if(op.type==='dividend')dividends+=op.amount;
  }
  let value=0,cost=0;const rows=[];
@@ -911,7 +930,7 @@ function renderPortfolio(){
  const c=portfolioCalc();
  const cards=[['Valeur des positions',c.missing?'Partielle : '+money(c.value):money(c.value)],['Coût des positions',money(c.cost)],['Plus-value latente',c.missing?'Non disponible':money(c.value-c.cost)],['Plus-value réalisée',money(c.realized)],['Dividendes encaissés',money(c.dividends)],['Résultat total',c.missing?'Non disponible':money(c.value-c.cost+c.realized+c.dividends)]];
  portEl('portKpis').innerHTML=cards.map(([label,val])=>`<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value">${val}</div></div>`).join('');
- portEl('portPositions').innerHTML=c.rows.length?c.rows.map(r=>`<tr><td>${r.code}</td><td class="num">${fmt(r.qty)}</td><td class="num">${money(r.cost/r.qty)}</td><td class="num">${r.price===null?'N/D':money(r.price)}</td><td class="num">${money(r.cost)}</td><td class="num">${r.val===null?'N/D':money(r.val)}</td><td class="num">${r.val===null?'N/D':money(r.val-r.cost)}</td><td class="num">${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join(''):'<tr><td colspan="8">Aucune position ouverte.</td></tr>';
+ portEl('portPositions').innerHTML=c.rows.length?c.rows.map(r=>`<tr><td>${r.code}</td><td class="num">${fmt(r.qty)}</td><td class="num">${money(r.book/r.qty)}</td><td class="num">${money(r.cost/r.qty)}</td><td class="num">${r.price===null?'N/D':money(r.price)}</td><td class="num">${money(r.cost)}</td><td class="num">${r.val===null?'N/D':money(r.val)}</td><td class="num">${r.val===null?'N/D':money(r.val-r.cost)}</td><td class="num">${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join(''):'<tr><td colspan="9">Aucune position ouverte.</td></tr>';
  const sectors={};for(const r of c.rows)if(r.val!==null)sectors[r.sector]=(sectors[r.sector]||0)+r.val;
  portEl('portSectors').textContent=Object.entries(sectors).sort((a,b)=>b[1]-a[1]).map(([name,val])=>`${name} : ${fmt(val/c.value*100)} %`).join(' · ')||'Aucune donnée.';
  portEl('portHistory').innerHTML=portOps.length?[...portOps].reverse().map(op=>`<tr><td>${op.date}</td><td>${{buy:'Achat',sell:'Vente',dividend:'Dividende'}[op.type]}</td><td>${op.code}</td><td class="num">${op.type==='dividend'?'—':fmt(op.qty)}</td><td class="num">${money(op.type==='dividend'?op.amount:op.price)}</td><td class="num">${money(op.fees||0)}</td><td><button type="button" data-remove="${op.id}" aria-label="Supprimer l'opération">Supprimer</button></td></tr>`).join(''):'<tr><td colspan="7">Aucune opération enregistrée.</td></tr>';
@@ -943,6 +962,36 @@ portEl('portImport').addEventListener('click',()=>portEl('portFile').click());
 portEl('portFile').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error('Fichier trop volumineux');const raw=JSON.parse(await f.text());if(raw.version!==1||!Array.isArray(raw.operations)||raw.operations.length>10000)throw Error('Format de sauvegarde incorrect');const ops=raw.operations.map(o=>({id:String(o.id),type:o.type,code:o.code,date:o.date,qty:Number(o.qty),price:Number(o.price),fees:Number(o.fees),amount:Number(o.amount)}));for(const o of ops){if(!['buy','sell','dividend'].includes(o.type)||!allStocks.some(s=>s.code===o.code)||!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||!Number.isFinite(Date.parse(o.date))||!Number.isFinite(o.fees)||o.fees<0||(o.type==='dividend'?(!Number.isFinite(o.amount)||o.amount<=0):(!Number.isSafeInteger(o.qty)||o.qty<=0||!Number.isFinite(o.price)||o.price<=0)))throw Error('Opération invalide')};if(ops.some((o,i)=>i&&o.date<ops[i-1].date)||portfolioCalc(ops).errors.length)throw Error('Chronologie ou ventes incohérentes');if(!confirm('Remplacer toutes les opérations actuelles par cette sauvegarde ?'))return;portOps=ops;savePortfolio();renderPortfolio();portEl('portMsg').textContent='Sauvegarde importée.'}catch(err){portEl('portMsg').textContent='Import refusé : '+err.message}finally{e.target.value=''}});
 
   refreshPortStocks();
+
+  async function refreshHistoryFromPublishedData(){
+    const btn=document.getElementById('refreshHistoryBtn');
+    const status=document.getElementById('refreshHistoryStatus');
+    btn.disabled=true;status.textContent='Vérification du dernier historique publié…';
+    try{
+      const res=await fetch('./data.json?refresh='+Date.now(),{cache:'no-store'});
+      if(!res.ok)throw Error('Impossible de lire data.json');
+      const raw=await res.json();const list=Array.isArray(raw)?raw:raw.stocks;
+      if(!Array.isArray(list)||!list.length)throw Error('Historique publié vide');
+      const before=selectedStock?.history?.length||0;
+      let updated=0;
+      for(const item of list){
+        const stock=allStocks.find(s=>s.code===item.code);
+        if(!stock||!Array.isArray(item.history)||!item.history.length)continue;
+        const vals=item.history.map(Number);
+        if(vals.some(v=>!Number.isFinite(v)||v<=0))continue;
+        stock.history=vals;
+        stock.history_dates=Array.isArray(item.history_dates)?item.history_dates:[];
+        updated++;
+      }
+      if(selectedStock)updateHistoryChart();
+      const after=selectedStock?.history?.length||0;
+      status.textContent=`Fichier publié relu : ${updated} titre(s) actualisé(s). ${before} → ${after} séances pour le titre sélectionné. ${after<=before?'Aucune séance supplémentaire publiée. Lancez le workflow GitHub Actions « Mise a jour horaire BRVM » pour récupérer de nouvelles données.':''}`;
+    }catch(e){status.textContent='Actualisation impossible : '+e.message+'. Vérifiez la connexion et la publication de data.json.';}
+    finally{btn.disabled=false;}
+  }
+  document.getElementById('refreshHistoryBtn').addEventListener('click',refreshHistoryFromPublishedData);
+
+  document.getElementById("chartPeriod").addEventListener("change",updateHistoryChart);
   loadData();
 </script>
 </body>

@@ -176,7 +176,7 @@ def fetch_history(code):
                     by_date[date] = value
             except ValueError:
                 continue
-        dates = sorted(by_date)[-200:]
+        dates = sorted(by_date)[-400:]
         return [by_date[d] for d in dates], dates
     except Exception as exc:
         print(f"Historique indisponible pour {code}: {exc}")
@@ -201,7 +201,7 @@ def main():
 
         historical, history_dates = fetch_history(code)
         # Les anciens points sans dates ne sont pas assimilés à 200 séances réelles.
-        history = historical if historical else list(old.get("history", []))[-200:]
+        history = historical if historical else list(old.get("history", []))[-400:]
         history_dates = history_dates if historical else old.get("history_dates", [])
 
         rsi = compute_rsi(history) if len(history) >= 3 else old.get("rsi", 50.0)
