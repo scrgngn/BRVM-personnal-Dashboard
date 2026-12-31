@@ -808,7 +808,7 @@
 
     <div class="portfolio">
       <h2>💼 Mon portefeuille</h2>
-      <p class="note">Données privées dans ce navigateur. CMP hors frais, PRU frais inclus. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel), avec le poids en % à l’extérieur de chaque part. Prix : le point ou la virgule tapé = décimales (« 145.745 » = 145,745 FCFA), espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
+      <p class="note">Données privées dans ce navigateur. <strong>CMP = prix unitaire + (frais ÷ quantité)</strong>, donc frais de courtage inclus. Le « prix moyen hors frais » est affiché à côté pour comparaison. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel), avec le poids en % à l’extérieur de chaque part. Prix : le point ou la virgule tapé = décimales (« 145.745 » = 145,745 FCFA), espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
 
       <div class="kpi-grid" id="portKpis"></div>
 
@@ -850,7 +850,7 @@
       <h3>Positions</h3>
       <div class="table-wrap" style="margin-bottom:14px;">
         <table>
-          <thead><tr><th>Action</th><th>Quantité</th><th>CMP</th><th>PRU</th><th>Cours</th><th>Valeur</th><th>P/L latente</th><th>Poids</th></tr></thead>
+          <thead><tr><th>Action</th><th>Quantité</th><th>CMP<br>(frais inclus)</th><th>Prix moyen<br>(hors frais)</th><th>Cours</th><th>Valeur</th><th>P/L latente</th><th>Poids</th></tr></thead>
           <tbody id="portPositions"></tbody>
         </table>
       </div>
@@ -1500,6 +1500,10 @@ function dec(str){
   return Number.isFinite(v)?v:NaN;
 }
 
+/* Calcul des positions.
+   book = quantité × prix unitaire (hors frais) ; cost = book + frais (coût de revient total).
+   → Prix moyen hors frais = book / quantité
+   → CMP (frais inclus)     = cost / quantité = prix unitaire + (frais ÷ quantité)   */
 function portfolioCalc(ops=portOps){
  const pos={},errors=[];let realized=0,dividends=0;
  for(const o of ops){const p=pos[o.code]||(pos[o.code]={qty:0,cost:0,book:0});
@@ -1513,7 +1517,7 @@ function portfolioCalc(ops=portOps){
 }
 function renderPortfolio(){const c=portfolioCalc(),k=[['Valeur',c.missing?'Partielle '+money(c.value):money(c.value)],['Coût',money(c.cost)],['P/L latente',c.missing?'N/D':money(c.value-c.cost)],['P/L réalisée',money(c.realized)],['Dividendes',money(c.dividends)]];
  pe('portKpis').innerHTML=k.map(([a,b])=>`<div class="kpi-card"><div class="kpi-label">${a}</div><div class="kpi-value">${b}</div></div>`).join('');
- pe('portPositions').innerHTML=c.rows.map(r=>`<tr><td><span class="logo-cell">${logoHTML(r.code,24)}<strong>${r.code}</strong></span></td><td>${fmt(r.qty)}</td><td>${money(r.book/r.qty)}</td><td>${money(r.cost/r.qty)}</td><td>${r.price===null?'N/D':money(r.price)}</td><td>${r.val===null?'N/D':money(r.val)}</td><td>${r.val===null?'N/D':money(r.val-r.cost)}</td><td>${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join('')||'<tr><td colspan="8">Aucune position</td></tr>';
+ pe('portPositions').innerHTML=c.rows.map(r=>`<tr><td><span class="logo-cell">${logoHTML(r.code,24)}<strong>${r.code}</strong></span></td><td>${fmt(r.qty)}</td><td>${money(r.cost/r.qty)}</td><td>${money(r.book/r.qty)}</td><td>${r.price===null?'N/D':money(r.price)}</td><td>${r.val===null?'N/D':money(r.val)}</td><td>${r.val===null?'N/D':money(r.val-r.cost)}</td><td>${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join('')||'<tr><td colspan="8">Aucune position</td></tr>';
  pe('portHistory').innerHTML=[...portOps].reverse().map(o=>`<tr><td>${o.date}</td><td>${{buy:'Achat',sell:'Vente',dividend:'Dividende'}[o.type]}</td><td><span class="logo-cell">${logoHTML(o.code,22)}<strong>${o.code}</strong></span></td><td>${o.type==='dividend'?'—':o.qty}</td><td>${money(o.type==='dividend'?o.amount:o.price)}</td><td>${money(o.fees)}</td><td><button type="button" class="danger-btn" data-remove="${o.id}" aria-label="Supprimer l’opération du ${o.date} sur ${o.code}">✕ Supprimer</button></td></tr>`).join('')||'<tr><td colspan="7">Aucune opération</td></tr>';
  renderPie();
 }
