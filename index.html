@@ -439,6 +439,24 @@
       line-height: 1.3;
     }
 
+    /* ---------- Aperçu en direct de l'opération (coût d'achat, CMP) ---------- */
+    .op-preview {
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 13px;
+      margin: 6px 0 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      align-items: baseline;
+    }
+    .op-preview span { color: var(--muted); font-size: 12px; }
+    .op-preview b { color: var(--text); font-weight: 750; }
+    .op-preview b.cmp { color: var(--accent); font-size: 15px; }
+    .op-preview[hidden] { display: none; }
+
     /* ---------- Menu déroulant avec recherche ---------- */
     .combo { position: relative; width: 100%; }
     .combo input { width: 100%; }
@@ -735,6 +753,7 @@
     }
 
     .portfolio table { min-width: 720px; }
+    #portPositions { min-width: 980px; }
 
     button:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -808,7 +827,7 @@
 
     <div class="portfolio">
       <h2>💼 Mon portefeuille</h2>
-      <p class="note">Données privées dans ce navigateur. <strong>CMP = prix unitaire + (frais ÷ quantité)</strong>, donc frais de courtage inclus. Le « prix moyen hors frais » est affiché à côté pour comparaison. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel), avec le poids en % à l’extérieur de chaque part. Prix : le point ou la virgule tapé = décimales (« 145.745 » = 145,745 FCFA), espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
+      <p class="note">Données privées dans ce navigateur. Pour chaque opération : <strong>coût d’achat = quantité × prix unitaire + frais totaux</strong> et <strong>CMP = coût d’achat ÷ quantité de l’opération</strong>. Exemple : 20 titres BOAB à 9 873 FCFA + 250 FCFA de frais → coût d’achat = 20 × 9 873 + 250 = 197 710 FCFA, CMP de l’opération = 197 710 ÷ 20 = 9 885,5 FCFA. Le CMP d’une position est la somme des coûts d’achat divisée par la quantité totale détenue ; il apparaît dans l’historique, ligne par ligne. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel), avec le poids en % à l’extérieur de chaque part. Prix : le point ou la virgule tapé = décimales (« 145.745 » = 145,745 FCFA), espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
 
       <div class="kpi-grid" id="portKpis"></div>
 
@@ -832,17 +851,16 @@
           <select id="portType">
             <option value="buy">Achat</option>
             <option value="sell">Vente</option>
-            <option value="dividend">Dividende</option>
           </select>
         </label>
         <label>Action<select id="portCode" required></select></label>
         <label>Date<input id="portDate" type="date" required></label>
         <label id="qtyLabel">Quantité<input id="portQty" type="number" min="1" step="1" value="1" required></label>
         <label id="priceLabel">Prix unitaire FCFA<input id="portPrice" type="text" inputmode="decimal" placeholder="ex : 145.745 = 145,745 FCFA" required><small class="field-echo" id="priceEcho"></small></label>
-        <label id="feesLabel">Frais FCFA<input id="portFees" type="text" inputmode="decimal" value="0" required><small class="field-echo" id="feesEcho"></small></label>
-        <label id="divLabel" hidden>Dividende net FCFA<input id="portDiv" type="text" inputmode="decimal" placeholder="ex : 12500.75"><small class="field-echo" id="divEcho"></small></label>
+        <label id="feesLabel">Frais totaux FCFA<input id="portFees" type="text" inputmode="decimal" value="0" required><small class="field-echo" id="feesEcho"></small></label>
         <button type="submit">Enregistrer</button>
       </form>
+      <div id="opPreview" class="op-preview" hidden></div>
       <p id="portMsg" class="note" role="status"></p>
     </div>
 
@@ -850,14 +868,23 @@
       <h3>Positions</h3>
       <div class="table-wrap" style="margin-bottom:14px;">
         <table>
-          <thead><tr><th>Action</th><th>Quantité</th><th>CMP<br>(frais inclus)</th><th>Prix moyen<br>(hors frais)</th><th>Cours</th><th>Valeur</th><th>P/L latente</th><th>Poids</th></tr></thead>
+          <thead><tr>
+            <th>Action</th>
+            <th class="num">Quantité</th>
+            <th class="num">Coût d’achat<br>(qté × prix + frais)</th>
+            <th class="num">CMP<br>(coût ÷ qté)</th>
+            <th class="num">Cours</th>
+            <th class="num">Valeur de marché</th>
+            <th class="num">P/L latente</th>
+            <th class="num">Poids</th>
+          </tr></thead>
           <tbody id="portPositions"></tbody>
         </table>
       </div>
       <h3>Historique des opérations</h3>
       <div class="table-wrap" style="margin-bottom:14px;">
         <table>
-          <thead><tr><th>Date</th><th>Type</th><th>Action</th><th>Qté</th><th>Prix / dividende</th><th>Frais</th><th>Supprimer</th></tr></thead>
+          <thead><tr><th>Date</th><th>Type</th><th>Action</th><th class="num">Qté</th><th class="num">Prix unitaire</th><th class="num">Frais</th><th class="num">Coût d’achat<br>(qté × prix + frais)</th><th class="num">CMP<br>(coût ÷ qté)</th><th>Supprimer</th></tr></thead>
           <tbody id="portHistory"></tbody>
         </table>
       </div>
@@ -1408,11 +1435,13 @@
     const invested = shares * selectedStock.price;
     const fees = Math.round(invested * feeRate);
     const annualDiv = Math.round(invested * ((selectedStock.yield || 0) / 100));
+    const cmp = shares > 0 ? (invested + fees) / shares : 0;
 
     document.getElementById("simOutput").innerHTML = `
       <p><span>Actions achetables :</span><strong>${formatNumber(shares)} titres</strong></p>
-      <p><span>Montant investi :</span><strong>${formatNumber(invested)} FCFA</strong></p>
-      <p><span>Frais estimés (1,1 %) :</span><strong>${formatNumber(fees)} FCFA</strong></p>
+      <p><span>Coût d'achat (qté × prix + frais) :</span><strong>${formatNumber(invested + fees)} FCFA</strong></p>
+      <p><span>− dont frais estimés (1,1 %) :</span><strong>${formatNumber(fees)} FCFA</strong></p>
+      <p><span>CMP = coût d'achat ÷ quantité :</span><strong style="color:var(--accent);">${money(cmp)}</strong></p>
       <p><span>Dividende annuel estimé :</span><strong style="color:var(--green);">${formatNumber(annualDiv)} FCFA / an</strong></p>
     `;
   }
@@ -1500,25 +1529,32 @@ function dec(str){
   return Number.isFinite(v)?v:NaN;
 }
 
-/* Calcul des positions.
-   book = quantité × prix unitaire (hors frais) ; cost = book + frais (coût de revient total).
-   → Prix moyen hors frais = book / quantité
-   → CMP (frais inclus)     = cost / quantité = prix unitaire + (frais ÷ quantité)   */
+/* ───────── CALCUL DES POSITIONS ─────────
+   Pour chaque opération :
+     coût d'achat = quantité × prix unitaire + frais totaux
+     CMP          = coût d'achat ÷ quantité (de l'opération)
+   Le CMP d'une position est la somme des coûts d'achat divisée par la quantité totale
+   détenue (moyenne pondérée des CMP des opérations).
+   Vente partielle : valeur et coût sont réduits au prorata, le CMP reste identique. */
 function portfolioCalc(ops=portOps){
- const pos={},errors=[];let realized=0,dividends=0;
- for(const o of ops){const p=pos[o.code]||(pos[o.code]={qty:0,cost:0,book:0});
-  if(o.type==='buy'){p.qty+=o.qty;p.book+=o.qty*o.price;p.cost+=o.qty*o.price+o.fees;}
-  else if(o.type==='sell'){if(o.qty>p.qty){errors.push('Vente supérieure à la position');continue;}const ratio=o.qty/p.qty;realized+=o.qty*o.price-o.fees-p.cost*ratio;p.book*=1-ratio;p.cost*=1-ratio;p.qty-=o.qty;if(!p.qty){p.book=0;p.cost=0;}}
-  else if(o.type==='dividend')dividends+=o.amount;
+ const pos={},errors=[];let realized=0;
+ for(const o of ops){
+  if(o.type!=='buy'&&o.type!=='sell')continue;
+  const p=pos[o.code]||(pos[o.code]={qty:0,cost:0,book:0});
+  if(o.type==='buy'){p.qty+=o.qty;p.cost+=o.qty*o.price+o.fees;}
+  else{if(o.qty>p.qty){errors.push('Vente supérieure à la position');continue;}const ratio=o.qty/p.qty;realized+=o.qty*o.price-o.fees-p.cost*ratio;p.cost*=1-ratio;p.qty-=o.qty;if(!p.qty){p.cost=0;}}
  }
  const rows=[];let value=0,cost=0;
- for(const [code,p] of Object.entries(pos)){if(!p.qty)continue;const stock=allStocks.find(s=>s.code===code),price=stock?.price>0?stock.price:null,val=price===null?null:p.qty*price;rows.push({code,...p,price,val});if(val!==null)value+=val;cost+=p.cost;}
- return {rows,value,cost,realized,dividends,errors,missing:rows.some(r=>r.val===null)};
+ for(const [code,p] of Object.entries(pos)){if(!p.qty)continue;const stock=allStocks.find(s=>s.code===code),price=stock?.price>0?stock.price:null,val=price===null?null:p.qty*price;rows.push({code,...p,price,val,cmp:p.cost/p.qty});if(val!==null)value+=val;cost+=p.cost;}
+ return {rows,value,cost,realized,errors,missing:rows.some(r=>r.val===null)};
 }
-function renderPortfolio(){const c=portfolioCalc(),k=[['Valeur',c.missing?'Partielle '+money(c.value):money(c.value)],['Coût',money(c.cost)],['P/L latente',c.missing?'N/D':money(c.value-c.cost)],['P/L réalisée',money(c.realized)],['Dividendes',money(c.dividends)]];
+function renderPortfolio(){const c=portfolioCalc(),k=[['Valeur de marché',c.missing?'Partielle '+money(c.value):money(c.value)],['Coût d’achat total',money(c.cost)],['P/L latente',c.missing?'N/D':money(c.value-c.cost)],['P/L réalisée',money(c.realized)]];
  pe('portKpis').innerHTML=k.map(([a,b])=>`<div class="kpi-card"><div class="kpi-label">${a}</div><div class="kpi-value">${b}</div></div>`).join('');
- pe('portPositions').innerHTML=c.rows.map(r=>`<tr><td><span class="logo-cell">${logoHTML(r.code,24)}<strong>${r.code}</strong></span></td><td>${fmt(r.qty)}</td><td>${money(r.cost/r.qty)}</td><td>${money(r.book/r.qty)}</td><td>${r.price===null?'N/D':money(r.price)}</td><td>${r.val===null?'N/D':money(r.val)}</td><td>${r.val===null?'N/D':money(r.val-r.cost)}</td><td>${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join('')||'<tr><td colspan="8">Aucune position</td></tr>';
- pe('portHistory').innerHTML=[...portOps].reverse().map(o=>`<tr><td>${o.date}</td><td>${{buy:'Achat',sell:'Vente',dividend:'Dividende'}[o.type]}</td><td><span class="logo-cell">${logoHTML(o.code,22)}<strong>${o.code}</strong></span></td><td>${o.type==='dividend'?'—':o.qty}</td><td>${money(o.type==='dividend'?o.amount:o.price)}</td><td>${money(o.fees)}</td><td><button type="button" class="danger-btn" data-remove="${o.id}" aria-label="Supprimer l’opération du ${o.date} sur ${o.code}">✕ Supprimer</button></td></tr>`).join('')||'<tr><td colspan="7">Aucune opération</td></tr>';
+ pe('portPositions').innerHTML=c.rows.map(r=>`<tr><td><span class="logo-cell">${logoHTML(r.code,24)}<strong>${r.code}</strong></span></td><td class="num">${fmt(r.qty)}</td><td class="num">${money(r.cost)}</td><td class="num"><strong style="color:var(--accent);">${money(r.cmp)}</strong></td><td class="num">${r.price===null?'N/D':money(r.price)}</td><td class="num">${r.val===null?'N/D':money(r.val)}</td><td class="num">${r.val===null?'N/D':money(r.val-r.cost)}</td><td class="num">${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join('')||'<tr><td colspan="8">Aucune position</td></tr>';
+ pe('portHistory').innerHTML=[...portOps].reverse().map(o=>{
+   const cout=o.qty*o.price+o.fees, cmp=cout/o.qty;
+   return `<tr><td>${o.date}</td><td>${o.type==='sell'?'Vente':'Achat'}</td><td><span class="logo-cell">${logoHTML(o.code,22)}<strong>${o.code}</strong></span></td><td class="num">${fmt(o.qty)}</td><td class="num">${money(o.price)}</td><td class="num">${money(o.fees)}</td><td class="num">${money(cout)}</td><td class="num"><strong style="color:var(--accent);">${money(cmp)}</strong></td><td><button type="button" class="danger-btn" data-remove="${o.id}" aria-label="Supprimer l’opération du ${o.date} sur ${o.code}">✕ Supprimer</button></td></tr>`;
+ }).join('')||'<tr><td colspan="9">Aucune opération</td></tr>';
  renderPie();
 }
 
@@ -1593,8 +1629,8 @@ function refreshPortStocks(){
   populateDivTickers();
   renderDivSim();
 }
-function typeChange(){const div=pe('portType').value==='dividend';for(const id of ['qtyLabel','priceLabel','feesLabel'])pe(id).hidden=div;pe('divLabel').hidden=!div;pe('portQty').required=!div;pe('portPrice').required=!div;pe('portFees').required=!div;pe('portDiv').required=div;}
-pe('portDate').value=new Date().toLocaleDateString('en-CA');pe('portType').addEventListener('change',typeChange);
+function typeChange(){updateOpPreview();}
+pe('portDate').value=new Date().toLocaleDateString('en-CA');
 
 /* Écho en direct sous chaque champ de montant : montre la valeur comprise AVANT enregistrement. */
 function bindEcho(inputId,echoId){
@@ -1605,25 +1641,49 @@ function bindEcho(inputId,echoId){
     else{el.textContent='→ montant non reconnu';el.style.color='var(--red)';}
   });
 }
-bindEcho('portPrice','priceEcho');bindEcho('portFees','feesEcho');bindEcho('portDiv','divEcho');bindEcho('divAmount','divAmountEcho');
-function clearEchoes(){for(const id of ['priceEcho','feesEcho','divEcho']){pe(id).textContent='';pe(id).style.color='';}}
+bindEcho('portPrice','priceEcho');bindEcho('portFees','feesEcho');bindEcho('divAmount','divAmountEcho');
+function clearEchoes(){for(const id of ['priceEcho','feesEcho']){pe(id).textContent='';pe(id).style.color='';}}
 
-/* Enregistrement d'une opération : la liste est triée par date, puis sauvegardée
-   dans deux clés de stockage (clé principale + copie de secours) pour ne pas perdre
-   les positions si l'une des deux est indisponible. */
+/* Aperçu en direct de l'opération saisie :
+   Coût d'achat = quantité × prix unitaire + frais totaux
+   CMP = coût d'achat ÷ quantité (de l'opération) */
+function updateOpPreview(){
+  const box=pe('opPreview');if(!box)return;
+  const type=pe('portType').value;
+  const qty=Number(pe('portQty').value);
+  const price=dec(pe('portPrice').value),fees=dec(pe('portFees').value);
+  const fv=Number.isFinite(fees)&&fees>=0?fees:0;
+
+  if(!Number.isSafeInteger(qty)||qty<=0||!(price>0)){
+    box.hidden=true;box.innerHTML='';return;
+  }
+  const cout=qty*price+fv, cmp=cout/qty;
+  if(type==='buy'){
+    box.innerHTML=`
+      <span>Coût d’achat = ${fmt(qty)} × ${money(price)} + ${money(fv)} <b>${money(cout)}</b></span>
+      <span>CMP = ${money(cout)} ÷ ${fmt(qty)} <b class="cmp">${money(cmp)}</b></span>`;
+  }else{
+    box.innerHTML=`
+      <span>Produit brut = ${fmt(qty)} × ${money(price)} <b>${money(qty*price)}</b></span>
+      <span>Produit net de la vente − frais <b class="cmp">${money(qty*price-fv)}</b></span>`;
+  }
+  box.hidden=false;
+}
+for(const id of ['portQty','portPrice','portFees']) pe(id).addEventListener('input',updateOpPreview);
+
+/* Enregistrement d'une opération (achat ou vente) : la liste est triée par date, puis
+   sauvegardée dans deux clés de stockage (clé principale + copie de secours). */
 pe('portForm').addEventListener('submit',e=>{
   e.preventDefault();
   const type=pe('portType').value,code=pe('portCode').value,date=pe('portDate').value,
         qty=Number(pe('portQty').value),price=dec(pe('portPrice').value),fees=dec(pe('portFees').value),
-        amount=dec(pe('portDiv').value),msg=pe('portMsg');
+        msg=pe('portMsg');
   msg.textContent='';
 
   if(!allStocks.some(s=>s.code===code)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))){msg.textContent='Titre ou date invalide';return}
-  if(type==='dividend'?(!(amount>0)):(!Number.isSafeInteger(qty)||qty<=0||!(price>0)||!(fees>=0))){msg.textContent='Montants invalides';return}
+  if(!Number.isSafeInteger(qty)||qty<=0||!(price>0)||!(fees>=0)){msg.textContent='Montants invalides';return}
 
-  const op={id:String(Date.now())+Math.random(),type,code,date,
-            qty:type==='dividend'?0:qty,price:type==='dividend'?0:price,
-            fees:type==='dividend'?0:fees,amount:type==='dividend'?amount:0};
+  const op={id:String(Date.now())+Math.random(),type,code,date,qty,price,fees};
 
   /* Insertion à la bonne place par date (plus de rejet si la date est antérieure). */
   const next=[...portOps];
@@ -1640,14 +1700,14 @@ pe('portForm').addEventListener('submit',e=>{
     msg.textContent='Opération enregistrée ✓ ('+portOps.length+' au total, sauvegarde locale)';
     pe('portForm').reset();
     pe('portDate').value=new Date().toLocaleDateString('en-CA');
-    typeChange();clearEchoes();
+    typeChange();clearEchoes();updateOpPreview();
     renderDivSim();
   }
 });
-pe('portHistory').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;const next=portOps.filter(o=>o.id!==b.dataset.remove);if(portfolioCalc(next).errors.length){pe('portMsg').textContent='Suppression impossible : une vente ultérieure dépend de cette opération. Supprimez d’abord la vente concernée.';return}if(confirm('Supprimer définitivement cette opération ?')){portOps=next;savePort();renderPortfolio();pe('portMsg').textContent='Opération supprimée.';renderDivSim();}});
+pe('portHistory').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;const next=portOps.filter(o=>o.id!==b.dataset.remove);if(portfolioCalc(next).errors.length){pe('portMsg').textContent='Suppression impossible : une vente ultérieure dépend de cette opération. Supprimez d’abord la vente concernée.';return}if(confirm('Supprimer définitivement cette opération ?')){portOps=next;savePort();renderPortfolio();pe('portMsg').textContent='Opération supprimée.';}});
 function downloadPort(){const u=URL.createObjectURL(new Blob([JSON.stringify({version:2,operations:portOps},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='portefeuille-brvm.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 pe('portExport').addEventListener('click',downloadPort);pe('portImport').addEventListener('click',()=>pe('portFile').click());
-pe('portFile').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error('Fichier trop volumineux');const raw=JSON.parse(await f.text()),ops=raw.operations;if(![1,2].includes(raw.version)||!Array.isArray(ops)||ops.length>10000)throw Error('Format invalide');for(const o of ops){if(!['buy','sell','dividend'].includes(o.type)||!allStocks.some(s=>s.code===o.code)||!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||!Number.isFinite(Date.parse(o.date))||(o.type==='dividend'?!(o.amount>0):(!Number.isSafeInteger(o.qty)||o.qty<=0||!(o.price>0)||!(o.fees>=0))))throw Error('Opération invalide');}if(portfolioCalc(ops).errors.length)throw Error('Historique incohérent');if(confirm('Remplacer votre portefeuille ?')){portOps=ops;savePort();renderPortfolio();renderDivSim();}}catch(err){pe('portMsg').textContent='Import refusé : '+err.message}finally{e.target.value=''}});
+pe('portFile').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error('Fichier trop volumineux');const raw=JSON.parse(await f.text()),ops=raw.operations;if(![1,2].includes(raw.version)||!Array.isArray(ops)||ops.length>10000)throw Error('Format invalide');for(const o of ops){if(!['buy','sell'].includes(o.type)||!allStocks.some(s=>s.code===o.code)||!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||!Number.isFinite(Date.parse(o.date))||(!Number.isSafeInteger(o.qty)||o.qty<=0||!(o.price>0)||!(o.fees>=0)))throw Error('Opération invalide');}if(portfolioCalc(ops).errors.length)throw Error('Historique incohérent');if(confirm('Remplacer votre portefeuille ?')){portOps=ops;savePort();renderPortfolio();}}catch(err){pe('portMsg').textContent='Import refusé : '+err.message}finally{e.target.value=''}});
 
 /* ═════════ SIMULATEUR DE DIVIDENDES ═════════
    Projection : dividende par action = cours actuel × rendement courant, supposés constants.
@@ -1775,6 +1835,7 @@ function renderDivSim(){
   }
   const invested=shares0*stock.price;
   const fees=Math.round(invested*FEE);
+  const coutAchat=invested+fees;                    /* coût d'achat = qté × prix + frais */
   const dps=stock.price*stock.yield/100;          /* dividende annuel par action */
   const dpsMonth=dps/12;                            /* dividende mensuel par action */
   const year1Div=shares0*dps;                       /* dividende annuel perçu, an 1 */
@@ -1793,10 +1854,10 @@ function renderDivSim(){
     yearly.push({year:y,shares,div,cum,value:shares*stock.price+cash});
   }
   const finalRow=yearly[yearly.length-1];
-  const divYieldOnCost=cum/invested*100;
+  const divYieldOnCost=cum/coutAchat*100;
 
   kpis.innerHTML=[
-    ['Titres au départ',`${formatNumber(shares0)} <small style="font-size:12px;color:var(--muted);">(frais ${formatNumber(fees)} F)</small>`],
+    ['Titres au départ',`${formatNumber(shares0)} <small style="font-size:12px;color:var(--muted);">(coût d’achat ${formatNumber(coutAchat)} F)</small>`],
     ['Dividende / an (an 1)',`<span style="color:var(--green)">${money(year1Div)}</span>`],
     ['Dividende / mois (an 1)',`<span style="color:var(--green)">${money(year1Month)}</span>`],
     ['Dividende par action / an',`${money(dps)} <small style="font-size:12px;color:var(--muted);">soit ${money(dpsMonth)} / mois</small>`],
@@ -1806,7 +1867,7 @@ function renderDivSim(){
   ].map(([a,b])=>`<div class="kpi-card"><div class="kpi-label">${a}</div><div class="kpi-value">${b}</div></div>`).join('');
 
   rows.innerHTML=yearly.map(r=>`<tr><td>An ${r.year}</td><td class="num">${formatNumber(r.shares)}</td><td class="num">${money(r.div)}</td><td class="num">${money(r.cum)}</td><td class="num">${money(r.value)}</td></tr>`).join('')
-    +`<tr><td colspan="4" style="color:var(--muted);">Rendement cumulé sur capital investi (${money(invested)}) : </td><td class="num"><span class="badge ${divYieldOnCost>=20?'pos':'warn'}">${divYieldOnCost.toFixed(1)} %</span></td></tr>`;
+    +`<tr><td colspan="4" style="color:var(--muted);">Rendement cumulé sur coût d’achat (${money(coutAchat)}) : </td><td class="num"><span class="badge ${divYieldOnCost>=20?'pos':'warn'}">${divYieldOnCost.toFixed(1)} %</span></td></tr>`;
 
   /* Graphique : dividendes annuels (barres vertes) et cumul (ligne bleue). */
   const W=760,H=220,L=70,R=16,T=18,B=28;
