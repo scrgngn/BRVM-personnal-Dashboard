@@ -827,7 +827,7 @@
 
     <div class="portfolio">
       <h2>💼 Mon portefeuille</h2>
-      <p class="note">Données privées dans ce navigateur. Pour chaque opération : <strong>coût d’achat = quantité × prix unitaire + frais totaux</strong> et <strong>CMP = coût d’achat ÷ quantité de l’opération</strong>. Exemple : 20 titres BOAB à 9 873 FCFA + 250 FCFA de frais → coût d’achat = 20 × 9 873 + 250 = 197 710 FCFA, CMP de l’opération = 197 710 ÷ 20 = 9 885,5 FCFA. Le CMP d’une position est la somme des coûts d’achat divisée par la quantité totale détenue ; il apparaît dans l’historique, ligne par ligne. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel), avec le poids en % à l’extérieur de chaque part. Prix : le point ou la virgule tapé = décimales (« 145.745 » = 145,745 FCFA), espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
+      <p class="note">Données privées dans ce navigateur. Pour chaque opération : <strong>coût d’achat = quantité × prix unitaire + frais totaux</strong> et <strong>CMP = coût d’achat ÷ quantité de l’opération</strong>. Exemple : 20 titres BOAB à 9 873 FCFA + 250 FCFA de frais → coût d’achat = 20 × 9 873 + 250 = 197 710 FCFA, CMP de l’opération = 197 710 ÷ 20 = 9 885,5 FCFA. Le CMP d’une position est la somme des coûts d’achat divisée par la quantité totale détenue ; il apparaît dans l’historique, ligne par ligne. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel), avec le poids en % à l’extérieur de chaque part. Prix : taper le montant tel quel (« 9873 » = 9 873 FCFA) ; point ou virgule = décimales (« 145.745 » = 145,745 FCFA) ; espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
 
       <div class="kpi-grid" id="portKpis"></div>
 
@@ -856,7 +856,7 @@
         <label>Action<select id="portCode" required></select></label>
         <label>Date<input id="portDate" type="date" required></label>
         <label id="qtyLabel">Quantité<input id="portQty" type="number" min="1" step="1" value="1" required></label>
-        <label id="priceLabel">Prix unitaire FCFA<input id="portPrice" type="text" inputmode="decimal" placeholder="ex : 145.745 = 145,745 FCFA" required><small class="field-echo" id="priceEcho"></small></label>
+        <label id="priceLabel">Prix unitaire FCFA<input id="portPrice" type="text" inputmode="decimal" placeholder="ex : 9873 ou 145.745" required><small class="field-echo" id="priceEcho"></small></label>
         <label id="feesLabel">Frais totaux FCFA<input id="portFees" type="text" inputmode="decimal" value="0" required><small class="field-echo" id="feesEcho"></small></label>
         <button type="submit">Enregistrer</button>
       </form>
@@ -1435,11 +1435,12 @@
     const invested = shares * selectedStock.price;
     const fees = Math.round(invested * feeRate);
     const annualDiv = Math.round(invested * ((selectedStock.yield || 0) / 100));
-    const cmp = shares > 0 ? (invested + fees) / shares : 0;
+    const coutAchat = invested + fees;
+    const cmp = shares > 0 ? coutAchat / shares : 0;
 
     document.getElementById("simOutput").innerHTML = `
       <p><span>Actions achetables :</span><strong>${formatNumber(shares)} titres</strong></p>
-      <p><span>Coût d'achat (qté × prix + frais) :</span><strong>${formatNumber(invested + fees)} FCFA</strong></p>
+      <p><span>Coût d'achat (qté × prix + frais) :</span><strong>${formatNumber(coutAchat)} FCFA</strong></p>
       <p><span>− dont frais estimés (1,1 %) :</span><strong>${formatNumber(fees)} FCFA</strong></p>
       <p><span>CMP = coût d'achat ÷ quantité :</span><strong style="color:var(--accent);">${money(cmp)}</strong></p>
       <p><span>Dividende annuel estimé :</span><strong style="color:var(--green);">${formatNumber(annualDiv)} FCFA / an</strong></p>
@@ -1507,11 +1508,12 @@ async function autoRefreshMarket() {
 setInterval(autoRefreshMarket, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) autoRefreshMarket(); });
 
-/* Analyse des montants saisis. Le point OU la virgule tapé = séparateur de DÉCIMALES :
-   « 145.745 » → 145,745 FCFA ; « 12500.75 » → 12 500,75 FCFA ; « 1234,50 » → 1 234,50.
-   ESPACE = milliers : « 145 745 » → 145 745.
-   Séparateur répété = milliers : « 1.234.567 » → 1 234 567.
-   Mixte : le dernier séparateur l'emporte (« 1.234.567,25 » → 1 234 567,25). */
+/* Analyse des montants saisis.
+   — Montant SANS séparateur : lu tel quel (« 9873 » → 9 873 FCFA).
+   — Point OU virgule UNIQUE : séparateur de DÉCIMALES (« 145.745 » → 145,745 FCFA).
+   — ESPACE = milliers (« 145 745 » → 145 745).
+   — Séparateur RÉPÉTÉ = milliers (« 1.234.567 » → 1 234 567).
+   — Mixte : le dernier séparateur l'emporte (« 1.234.567,25 » → 1 234 567,25). */
 function dec(str){
   if(str==null)return NaN;
   const s=String(str).trim().replace(/[\s\u00a0\u202f\u2009]/g,'');
@@ -1525,6 +1527,7 @@ function dec(str){
   if(nc>1){const v=parseFloat(s.replace(/,/g,''));return Number.isFinite(v)?v:NaN;}
   if(nd>1){const v=parseFloat(s.replace(/\./g,''));return Number.isFinite(v)?v:NaN;}
   const cut=s.search(/[.,]/);
+  if(cut===-1){const v=parseFloat(s);return Number.isFinite(v)?v:NaN;}  /* « 9873 » → 9873, plus de décalage de décimales */
   const v=parseFloat(s.slice(0,cut)+'.'+s.slice(cut+1));
   return Number.isFinite(v)?v:NaN;
 }
