@@ -107,11 +107,7 @@
       max-width: 100%;
     }
 
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--amber); flex: 0 0 auto;
-    }
-
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: 0 0 auto; }
     .dot.live { background: var(--green); animation: pulse 2.4s ease-out infinite; }
 
     @keyframes pulse {
@@ -234,6 +230,72 @@
 
     .two-col { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
     @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ---------- Logos / avatars ---------- */
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-weight: 800;
+      color: #04121f;
+      flex: 0 0 auto;
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .logo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff;
+    }
+    .logo-cell { display: inline-flex; align-items: center; gap: 9px; }
+
+    /* ---------- Bandeau défilant ---------- */
+    .ticker {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: linear-gradient(90deg, #0a1223, #0d1729, #0a1223);
+      margin-bottom: 16px;
+      padding: 9px 0;
+      position: relative;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    }
+    .ticker-track {
+      display: flex;
+      gap: 30px;
+      width: max-content;
+      animation: tickerSlide 55s linear infinite;
+      will-change: transform;
+    }
+    @keyframes tickerSlide {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .ticker:hover .ticker-track, .ticker:active .ticker-track { animation-play-state: paused; }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      white-space: nowrap;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 8px;
+    }
+    .ticker-item:hover { background: rgba(56,189,248,.1); }
+    .ticker-item strong { font-weight: 750; letter-spacing: .02em; }
+    .ticker-item .tk-price { color: var(--muted); }
+    .ticker-item .tk-up { color: var(--green); font-weight: 700; }
+    .ticker-item .tk-down { color: var(--red); font-weight: 700; }
+    .ticker-item .tk-flat { color: var(--muted); font-weight: 700; }
 
     /* ---------- Camembert ---------- */
     .pie-box {
@@ -376,6 +438,44 @@
       min-height: 16px;
       line-height: 1.3;
     }
+
+    /* ---------- Menu déroulant avec recherche ---------- */
+    .combo { position: relative; width: 100%; }
+    .combo input { width: 100%; }
+    .combo-list {
+      position: absolute;
+      z-index: 40;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      max-height: 310px;
+      overflow-y: auto;
+      background: #0b1322;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 24px 50px -20px rgba(0,0,0,1);
+      padding: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .combo-list[hidden] { display: none; }
+    .combo-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      min-height: 44px;
+      font-size: 12.5px;
+    }
+    .combo-item:hover, .combo-item.sel { background: rgba(56,189,248,.12); border-color: var(--border); }
+    .combo-item .ci-code { font-weight: 750; min-width: 52px; }
+    .combo-item .ci-name { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .combo-item .ci-y { color: var(--green); font-weight: 750; white-space: nowrap; }
+    .combo-empty { padding: 12px; color: var(--muted); font-size: 12.5px; text-align: center; }
 
     /* ---------- Tableaux ---------- */
     .table-wrap {
@@ -638,6 +738,17 @@
 
     button:disabled { opacity: .5; cursor: not-allowed; }
 
+    .storage-warn {
+      background: rgba(251, 191, 36, .12);
+      border: 1px solid rgba(251, 191, 36, .45);
+      color: var(--amber);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
     footer {
       max-width: 1240px;
       margin: 10px auto 0;
@@ -662,6 +773,7 @@
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; transition: none !important; }
       html { scroll-behavior: auto; }
+      .ticker-track { animation: none !important; }
     }
   </style>
 </head>
@@ -686,6 +798,14 @@
 
   <!-- ══════════ PAGE 1 : PORTEFEUILLE ══════════ -->
   <section class="page" id="pagePortfolio">
+
+    <!-- Bandeau défilant : les titres de la BRVM passent de droite à gauche -->
+    <div class="ticker" id="tickerBand" aria-label="Cours des titres BRVM en défilement">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+
+    <div id="storageWarn" class="storage-warn" hidden></div>
+
     <div class="portfolio">
       <h2>💼 Mon portefeuille</h2>
       <p class="note">Données privées dans ce navigateur. CMP hors frais, PRU frais inclus. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel), avec le poids en % à l’extérieur de chaque part. Prix : le point ou la virgule tapé = décimales (« 145.745 » = 145,745 FCFA), espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
@@ -778,8 +898,13 @@
       <div class="detail-header">
         <div>
           <button id="backBtn" style="margin-bottom:12px;">← Retour à la liste</button>
-          <h2 id="detTitle" style="font-size:21px;">—</h2>
-          <p id="detSub" style="font-size:13px;color:var(--muted);margin-top:2px;">—</p>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span id="detLogo"></span>
+            <div>
+              <h2 id="detTitle" style="font-size:21px;">—</h2>
+              <p id="detSub" style="font-size:13px;color:var(--muted);margin-top:2px;">—</p>
+            </div>
+          </div>
         </div>
         <div style="text-align:right;">
           <div id="detPrice" style="font-size:26px;font-weight:800;">— FCFA</div>
@@ -881,7 +1006,14 @@
       <p class="note">Projette les revenus d’un investissement sur un nombre d’années choisi, à partir du rendement dividende actuel du titre (dernier dividende publié ÷ cours du jour) et du cours actuel, tous deux supposés constants. Les dividendes réels varient d’un exercice à l’autre : c’est une estimation, pas un engagement de rendement.</p>
 
       <div class="port-form" style="margin-bottom:6px;">
-        <label>Titre<select id="divTicker" required></select><small class="field-echo" aria-hidden="true"></small></label>
+        <label>Titre
+          <div class="combo">
+            <input id="divTickerSearch" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="divTickerList" aria-autocomplete="list" placeholder="Rechercher un titre (code ou société)…" />
+            <div class="combo-list" id="divTickerList" role="listbox" hidden></div>
+          </div>
+          <input type="hidden" id="divTicker" />
+          <small class="field-echo" id="divTickerEcho"></small>
+        </label>
         <label>Investissement FCFA
           <input id="divAmount" type="text" inputmode="decimal" value="500000" />
           <small class="field-echo" id="divAmountEcho"></small>
@@ -957,6 +1089,58 @@
   let selectedStock = null;
   let favOnly = false;
   let favorites = JSON.parse(localStorage.getItem("brvm_favs") || "[]");
+
+  /* ---------- Logos des entreprises ----------
+     Les vrais logos ne sont pas fournis avec l'application (droits d'image).
+     Déposez un fichier par titre dans un dossier « logos/ » à côté de index.html
+     (logos/SNTS.png, logos/EGBC.png…) : il s'affiche automatiquement partout.
+     En leur absence, un monogramme coloré aux couleurs du titre prend le relais. */
+  const LOGO_COLORS = ['#38bdf8','#34d399','#fbbf24','#fb7185','#c084fc','#fb923c','#2dd4bf','#e879f9','#a3e635','#facc15','#60a5fa','#f472b6'];
+  function hashCode(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h;}
+  function logoHTML(code,size){
+    size = size || 28;
+    const c = LOGO_COLORS[hashCode(code||'?') % LOGO_COLORS.length];
+    const initials = (code||'?').replace(/[^A-Z]/g,'').slice(0,3) || (code||'?').slice(0,3).toUpperCase();
+    const fs = Math.max(8, Math.round(size*(initials.length>2?0.31:0.38)));
+    return `<span class="logo" style="width:${size}px;height:${size}px;background:${c};font-size:${fs}px" title="${code}">${initials}<img src="logos/${encodeURIComponent(code)}.png" alt="" loading="lazy" onerror="this.remove()"></span>`;
+  }
+
+  /* ---------- Stockage local : détection + double clé (fiabilisation des positions) ---------- */
+  const STORE_OK = (()=>{try{localStorage.setItem('__brvm_t','1');localStorage.removeItem('__brvm_t');return true}catch(e){return false}})();
+  const PORT_KEY = 'brvm_portfolio_v2';
+  const PORT_KEY_BAK = 'brvm_portfolio_v2_backup';
+
+  function loadPortOps(){
+    for (const k of [PORT_KEY, PORT_KEY_BAK]) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr) && arr.length) return arr;
+        }
+      } catch(e) {}
+    }
+    return [];
+  }
+  let portOps = loadPortOps();
+
+  function savePort(){
+    try {
+      const s = JSON.stringify(portOps);
+      localStorage.setItem(PORT_KEY, s);
+      try { localStorage.setItem(PORT_KEY_BAK, s); } catch(e) {}
+      return true;
+    } catch(e) {
+      pe('portMsg').textContent = 'Sauvegarde impossible dans ce navigateur (stockage bloqué). Utilisez « Exporter JSON » pour conserver vos opérations.';
+      return false;
+    }
+  }
+
+  if (!STORE_OK) {
+    const w = pe('storageWarn');
+    w.hidden = false;
+    w.innerHTML = '⚠ <strong>Stockage local indisponible</strong> dans cette fenêtre (navigation privée ou aperçu isolé). Les opérations saisies ne seront pas conservées après fermeture. Ouvrez le site publié dans Chrome pour conserver votre portefeuille, et utilisez « Exporter JSON » comme sauvegarde.';
+  }
 
   /* ---------- Navigation 3 pages : Portefeuille → Marché → Dividendes ---------- */
   const PAGES = ['pagePortfolio', 'pageMarche', 'pageDividendes'];
@@ -1053,8 +1237,30 @@
     populateFilters();
     updateSummary();
     renderTable();
+    renderTicker();
     refreshPortStocks();
   }
+
+  /* ---------- Bandeau défilant des titres (droite → gauche) ---------- */
+  function renderTicker(){
+    const track = pe('tickerTrack');
+    if (!track || !allStocks.length) return;
+    const sorted = [...allStocks].sort((a,b)=>(b.change||0)-(a.change||0));
+    const item = s => {
+      const chg = (s.change>0?'+':'') + (Number(s.change)||0).toFixed(2) + ' %';
+      const cls = s.change>0?'tk-up':(s.change<0?'tk-down':'tk-flat');
+      return `<span class="ticker-item" data-code="${s.code}">${logoHTML(s.code,20)}<strong>${s.code}</strong><span class="tk-price">${formatNumber(s.price)}</span><span class="${cls}">${chg}</span></span>`;
+    };
+    /* Liste dupliquée : la boucle est continue quand la première moitié sort de l'écran. */
+    track.innerHTML = sorted.map(item).join('') + sorted.map(item).join('');
+    track.dataset.ready = '1';
+  }
+  pe('tickerTrack').addEventListener('click', e => {
+    const it = e.target.closest('.ticker-item');
+    if (!it) return;
+    switchPage('pageMarche');
+    setTimeout(() => openDetail(it.dataset.code), 60);
+  });
 
   function populateFilters() {
     const sectors = [...new Set(allStocks.map(s => s.sector))].sort();
@@ -1147,7 +1353,7 @@
       return `
         <tr class="stock-row ${rowDir}" onclick="openDetail('${s.code}')">
           <td><button class="fav-btn ${isFav ? "starred" : ""}" onclick="toggleFav(event, '${s.code}')" aria-label="Favori ${s.code}">★</button></td>
-          <td><strong>${s.code}</strong></td>
+          <td><span class="logo-cell">${logoHTML(s.code,26)}<strong>${s.code}</strong></span></td>
           <td>${s.name}<div style="font-size:11px;color:var(--muted);">${s.sector} • ${s.country}</div></td>
           <td class="num"><strong>${formatNumber(s.price)}</strong></td>
           <td class="num"><span class="badge ${chgClass}">${chgSign}${s.change.toFixed(2)} %</span></td>
@@ -1167,6 +1373,7 @@
     const view = document.getElementById("detailView");
     view.classList.add("open");
 
+    pe('detLogo').innerHTML = logoHTML(selectedStock.code, 42);
     document.getElementById("detTitle").textContent = `${selectedStock.code} — ${selectedStock.name}`;
     document.getElementById("detSub").textContent = `Secteur : ${selectedStock.sector} | Pays : ${selectedStock.country}`;
     document.getElementById("detPrice").textContent = `${formatNumber(selectedStock.price)} FCFA`;
@@ -1271,9 +1478,6 @@ async function autoRefreshMarket() {
 setInterval(autoRefreshMarket, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) autoRefreshMarket(); });
 
-const PORT_KEY='brvm_portfolio_v2';let portOps=[];
-try{const saved=JSON.parse(localStorage.getItem(PORT_KEY)||'[]');if(Array.isArray(saved))portOps=saved;}catch(e){}
-
 /* Analyse des montants saisis. Le point OU la virgule tapé = séparateur de DÉCIMALES :
    « 145.745 » → 145,745 FCFA ; « 12500.75 » → 12 500,75 FCFA ; « 1234,50 » → 1 234,50.
    ESPACE = milliers : « 145 745 » → 145 745.
@@ -1307,11 +1511,10 @@ function portfolioCalc(ops=portOps){
  for(const [code,p] of Object.entries(pos)){if(!p.qty)continue;const stock=allStocks.find(s=>s.code===code),price=stock?.price>0?stock.price:null,val=price===null?null:p.qty*price;rows.push({code,...p,price,val});if(val!==null)value+=val;cost+=p.cost;}
  return {rows,value,cost,realized,dividends,errors,missing:rows.some(r=>r.val===null)};
 }
-function savePort(){try{localStorage.setItem(PORT_KEY,JSON.stringify(portOps));return true}catch(e){pe('portMsg').textContent='Sauvegarde locale impossible';return false}}
 function renderPortfolio(){const c=portfolioCalc(),k=[['Valeur',c.missing?'Partielle '+money(c.value):money(c.value)],['Coût',money(c.cost)],['P/L latente',c.missing?'N/D':money(c.value-c.cost)],['P/L réalisée',money(c.realized)],['Dividendes',money(c.dividends)]];
  pe('portKpis').innerHTML=k.map(([a,b])=>`<div class="kpi-card"><div class="kpi-label">${a}</div><div class="kpi-value">${b}</div></div>`).join('');
- pe('portPositions').innerHTML=c.rows.map(r=>`<tr><td>${r.code}</td><td>${fmt(r.qty)}</td><td>${money(r.book/r.qty)}</td><td>${money(r.cost/r.qty)}</td><td>${r.price===null?'N/D':money(r.price)}</td><td>${r.val===null?'N/D':money(r.val)}</td><td>${r.val===null?'N/D':money(r.val-r.cost)}</td><td>${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join('')||'<tr><td colspan="8">Aucune position</td></tr>';
- pe('portHistory').innerHTML=[...portOps].reverse().map(o=>`<tr><td>${o.date}</td><td>${{buy:'Achat',sell:'Vente',dividend:'Dividende'}[o.type]}</td><td>${o.code}</td><td>${o.type==='dividend'?'—':o.qty}</td><td>${money(o.type==='dividend'?o.amount:o.price)}</td><td>${money(o.fees)}</td><td><button type="button" class="danger-btn" data-remove="${o.id}" aria-label="Supprimer l’opération du ${o.date} sur ${o.code}">✕ Supprimer</button></td></tr>`).join('')||'<tr><td colspan="7">Aucune opération</td></tr>';
+ pe('portPositions').innerHTML=c.rows.map(r=>`<tr><td><span class="logo-cell">${logoHTML(r.code,24)}<strong>${r.code}</strong></span></td><td>${fmt(r.qty)}</td><td>${money(r.book/r.qty)}</td><td>${money(r.cost/r.qty)}</td><td>${r.price===null?'N/D':money(r.price)}</td><td>${r.val===null?'N/D':money(r.val)}</td><td>${r.val===null?'N/D':money(r.val-r.cost)}</td><td>${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join('')||'<tr><td colspan="8">Aucune position</td></tr>';
+ pe('portHistory').innerHTML=[...portOps].reverse().map(o=>`<tr><td>${o.date}</td><td>${{buy:'Achat',sell:'Vente',dividend:'Dividende'}[o.type]}</td><td><span class="logo-cell">${logoHTML(o.code,22)}<strong>${o.code}</strong></span></td><td>${o.type==='dividend'?'—':o.qty}</td><td>${money(o.type==='dividend'?o.amount:o.price)}</td><td>${money(o.fees)}</td><td><button type="button" class="danger-btn" data-remove="${o.id}" aria-label="Supprimer l’opération du ${o.date} sur ${o.code}">✕ Supprimer</button></td></tr>`).join('')||'<tr><td colspan="7">Aucune opération</td></tr>';
  renderPie();
 }
 
@@ -1326,7 +1529,7 @@ function renderPie(){
 
   legend.innerHTML=priced.length?priced.map((p,i)=>{
     const col=PIE_COLORS[i%PIE_COLORS.length];
-    return `<div class="pie-item"><span class="pie-chip" style="background:${col}"></span><strong>${p.code}</strong><span class="pie-w">${(p.val/c.value*100).toFixed(1)} %</span><span class="pie-v">${money(p.val)}</span></div>`;
+    return `<div class="pie-item"><span class="pie-chip" style="background:${col}"></span>${logoHTML(p.code,22)}<strong>${p.code}</strong><span class="pie-w">${(p.val/c.value*100).toFixed(1)} %</span><span class="pie-v">${money(p.val)}</span></div>`;
   }).join(''):'';
 
   note.textContent = unpriced.length
@@ -1386,7 +1589,7 @@ function refreshPortStocks(){
   populateDivTickers();
   renderDivSim();
 }
-function typeChange(){const div=pe('portType').value==='dividend';for(const id of ['qtyLabel','priceLabel','feesLabel'])pe(id).hidden=div;pe('divLabel').hidden=!div;for(const id of ['portQty'])pe(id).required=!div;pe('portPrice').required=!div;pe('portFees').required=!div;pe('portDiv').required=div;}
+function typeChange(){const div=pe('portType').value==='dividend';for(const id of ['qtyLabel','priceLabel','feesLabel'])pe(id).hidden=div;pe('divLabel').hidden=!div;pe('portQty').required=!div;pe('portPrice').required=!div;pe('portFees').required=!div;pe('portDiv').required=div;}
 pe('portDate').value=new Date().toLocaleDateString('en-CA');pe('portType').addEventListener('change',typeChange);
 
 /* Écho en direct sous chaque champ de montant : montre la valeur comprise AVANT enregistrement. */
@@ -1401,47 +1604,140 @@ function bindEcho(inputId,echoId){
 bindEcho('portPrice','priceEcho');bindEcho('portFees','feesEcho');bindEcho('portDiv','divEcho');bindEcho('divAmount','divAmountEcho');
 function clearEchoes(){for(const id of ['priceEcho','feesEcho','divEcho']){pe(id).textContent='';pe(id).style.color='';}}
 
-pe('portForm').addEventListener('submit',e=>{e.preventDefault();const type=pe('portType').value,code=pe('portCode').value,date=pe('portDate').value,qty=Number(pe('portQty').value),price=dec(pe('portPrice').value),fees=dec(pe('portFees').value),amount=dec(pe('portDiv').value),msg=pe('portMsg');msg.textContent='';
- if(!allStocks.some(s=>s.code===code)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))){msg.textContent='Titre ou date invalide';return}
- if(type==='dividend'?(!(amount>0)):(!Number.isSafeInteger(qty)||qty<=0||!(price>0)||!(fees>=0))){msg.textContent='Montants invalides';return}
- if(portOps.length&&date<portOps[portOps.length-1].date){msg.textContent='Saisissez les opérations dans l’ordre chronologique';return}
- if(type==='sell'&&(portfolioCalc().rows.find(r=>r.code===code)?.qty||0)<qty){msg.textContent='Quantité détenue insuffisante';return}
- portOps.push({id:String(Date.now())+Math.random(),type,code,date,qty:type==='dividend'?0:qty,price:type==='dividend'?0:price,fees:type==='dividend'?0:fees,amount:type==='dividend'?amount:0});if(savePort()){renderPortfolio();msg.textContent='Opération enregistrée';pe('portForm').reset();pe('portDate').value=new Date().toLocaleDateString('en-CA');typeChange();clearEchoes();}
+/* Enregistrement d'une opération : la liste est triée par date, puis sauvegardée
+   dans deux clés de stockage (clé principale + copie de secours) pour ne pas perdre
+   les positions si l'une des deux est indisponible. */
+pe('portForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const type=pe('portType').value,code=pe('portCode').value,date=pe('portDate').value,
+        qty=Number(pe('portQty').value),price=dec(pe('portPrice').value),fees=dec(pe('portFees').value),
+        amount=dec(pe('portDiv').value),msg=pe('portMsg');
+  msg.textContent='';
+
+  if(!allStocks.some(s=>s.code===code)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))){msg.textContent='Titre ou date invalide';return}
+  if(type==='dividend'?(!(amount>0)):(!Number.isSafeInteger(qty)||qty<=0||!(price>0)||!(fees>=0))){msg.textContent='Montants invalides';return}
+
+  const op={id:String(Date.now())+Math.random(),type,code,date,
+            qty:type==='dividend'?0:qty,price:type==='dividend'?0:price,
+            fees:type==='dividend'?0:fees,amount:type==='dividend'?amount:0};
+
+  /* Insertion à la bonne place par date (plus de rejet si la date est antérieure). */
+  const next=[...portOps];
+  let i=next.length;
+  while(i>0 && String(next[i-1].date)>date) i--;
+  next.splice(i,0,op);
+
+  const chk=portfolioCalc(next).errors;
+  if(chk.length){msg.textContent='Opération refusée : '+chk[0];return}
+
+  portOps=next;
+  if(savePort()){
+    renderPortfolio();
+    msg.textContent='Opération enregistrée ✓ ('+portOps.length+' au total, sauvegarde locale)';
+    pe('portForm').reset();
+    pe('portDate').value=new Date().toLocaleDateString('en-CA');
+    typeChange();clearEchoes();
+    renderDivSim();
+  }
 });
-pe('portHistory').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;const next=portOps.filter(o=>o.id!==b.dataset.remove);if(portfolioCalc(next).errors.length){pe('portMsg').textContent='Suppression impossible : une vente ultérieure dépend de cette opération. Supprimez d’abord la vente concernée.';return}if(confirm('Supprimer définitivement cette opération ?')){portOps=next;savePort();renderPortfolio();pe('portMsg').textContent='Opération supprimée.';}});
+pe('portHistory').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;const next=portOps.filter(o=>o.id!==b.dataset.remove);if(portfolioCalc(next).errors.length){pe('portMsg').textContent='Suppression impossible : une vente ultérieure dépend de cette opération. Supprimez d’abord la vente concernée.';return}if(confirm('Supprimer définitivement cette opération ?')){portOps=next;savePort();renderPortfolio();pe('portMsg').textContent='Opération supprimée.';renderDivSim();}});
 function downloadPort(){const u=URL.createObjectURL(new Blob([JSON.stringify({version:2,operations:portOps},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='portefeuille-brvm.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 pe('portExport').addEventListener('click',downloadPort);pe('portImport').addEventListener('click',()=>pe('portFile').click());
-pe('portFile').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error('Fichier trop volumineux');const raw=JSON.parse(await f.text()),ops=raw.operations;if(![1,2].includes(raw.version)||!Array.isArray(ops)||ops.length>10000)throw Error('Format invalide');for(const o of ops){if(!['buy','sell','dividend'].includes(o.type)||!allStocks.some(s=>s.code===o.code)||!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||!Number.isFinite(Date.parse(o.date))||(o.type==='dividend'?!(o.amount>0):(!Number.isSafeInteger(o.qty)||o.qty<=0||!(o.price>0)||!(o.fees>=0))))throw Error('Opération invalide');}if(ops.some((o,i)=>i&&o.date<ops[i-1].date)||portfolioCalc(ops).errors.length)throw Error('Historique incohérent');if(confirm('Remplacer votre portefeuille ?')){portOps=ops;savePort();renderPortfolio();}}catch(err){pe('portMsg').textContent='Import refusé : '+err.message}finally{e.target.value=''}});
+pe('portFile').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error('Fichier trop volumineux');const raw=JSON.parse(await f.text()),ops=raw.operations;if(![1,2].includes(raw.version)||!Array.isArray(ops)||ops.length>10000)throw Error('Format invalide');for(const o of ops){if(!['buy','sell','dividend'].includes(o.type)||!allStocks.some(s=>s.code===o.code)||!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||!Number.isFinite(Date.parse(o.date))||(o.type==='dividend'?!(o.amount>0):(!Number.isSafeInteger(o.qty)||o.qty<=0||!(o.price>0)||!(o.fees>=0))))throw Error('Opération invalide');}if(portfolioCalc(ops).errors.length)throw Error('Historique incohérent');if(confirm('Remplacer votre portefeuille ?')){portOps=ops;savePort();renderPortfolio();renderDivSim();}}catch(err){pe('portMsg').textContent='Import refusé : '+err.message}finally{e.target.value=''}});
 
 /* ═════════ SIMULATEUR DE DIVIDENDES ═════════
    Projection : dividende par action = cours actuel × rendement courant, supposés constants.
    Achat initial avec frais de courtage 1,1 %. Réinvestissement optionnel : chaque dividende
    rachète des titres entiers au cours actuel, le reliquat reste en espèces. */
+let divSorted = [];
+
 function populateDivTickers(){
-  const sel=pe('divTicker'),old=sel.value;
-  const sorted=[...allStocks].filter(s=>s.price>0).sort((a,b)=>(b.yield||0)-(a.yield||0));
-  sel.replaceChildren();
-  sorted.forEach(s=>{
-    const o=document.createElement('option');
-    o.value=s.code;
-    o.textContent=`${s.code} · ${(s.yield||0).toFixed(1)} % · ${formatNumber(s.price)} FCFA`;
-    sel.append(o);
-  });
-  if(sorted.some(s=>s.code===old))sel.value=old;
+  divSorted = [...allStocks].filter(s=>s.price>0).sort((a,b)=>(b.yield||0)-(a.yield||0));
+  const cur = pe('divTicker').value;
+  if(!cur || !divSorted.some(s=>s.code===cur)){
+    const first = divSorted[0];
+    if(first){ setDivTicker(first.code, false); }
+  } else {
+    setDivTicker(cur, false);
+  }
   renderDivTopList();
 }
+
+function setDivTicker(code, rerender){
+  pe('divTicker').value = code || '';
+  const s = allStocks.find(x=>x.code===code);
+  pe('divTickerSearch').value = s ? (s.code + ' · ' + s.name) : '';
+  const echo = pe('divTickerEcho');
+  if (s) { echo.textContent = (s.yield>0 ? (s.yield.toFixed(1)+' % de rendement · ') : 'pas de dividende publié · ') + formatNumber(s.price) + ' FCFA'; echo.style.color = 'var(--green)'; }
+  else { echo.textContent=''; }
+  if (rerender !== false) renderDivSim();
+}
+
+/* Menu déroulant avec recherche */
+function renderTickerOptions(filter){
+  const list = pe('divTickerList');
+  const q = (filter||'').trim().toLowerCase();
+  const items = divSorted.filter(s=>!q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)).slice(0,80);
+  if(!items.length){
+    list.innerHTML = '<div class="combo-empty">Aucun titre ne correspond à cette recherche.</div>';
+    return;
+  }
+  const cur = pe('divTicker').value;
+  list.innerHTML = items.map(s=>`
+    <button type="button" class="combo-item ${s.code===cur?'sel':''}" data-code="${s.code}" role="option">
+      ${logoHTML(s.code,22)}
+      <span class="ci-code">${s.code}</span>
+      <span class="ci-name">${s.name}</span>
+      <span class="ci-y">${s.yield>0 ? s.yield.toFixed(1)+' %' : '—'}</span>
+    </button>`).join('');
+}
+function openCombo(){
+  const list = pe('divTickerList');
+  renderTickerOptions('');
+  list.hidden = false;
+  pe('divTickerSearch').setAttribute('aria-expanded','true');
+}
+function closeCombo(){
+  pe('divTickerList').hidden = true;
+  pe('divTickerSearch').setAttribute('aria-expanded','false');
+  /* Si le champ ne correspond plus au titre choisi, on restaure son libellé. */
+  const s = allStocks.find(x=>x.code===pe('divTicker').value);
+  if (s) pe('divTickerSearch').value = s.code + ' · ' + s.name;
+}
+pe('divTickerSearch').addEventListener('focus', openCombo);
+pe('divTickerSearch').addEventListener('input', ()=>{
+  renderTickerOptions(pe('divTickerSearch').value);
+  pe('divTickerList').hidden = false;
+});
+pe('divTickerList').addEventListener('mousedown', e=>e.preventDefault());
+pe('divTickerList').addEventListener('click', e=>{
+  const b = e.target.closest('.combo-item');
+  if(!b) return;
+  setDivTicker(b.dataset.code, true);
+  closeCombo();
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.combo')) closeCombo();
+});
+pe('divTickerSearch').addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ closeCombo(); pe('divTickerSearch').blur(); }
+  if(e.key==='Enter'){
+    e.preventDefault();
+    const first = pe('divTickerList').querySelector('.combo-item');
+    if(first && !pe('divTickerList').hidden){ setDivTicker(first.dataset.code, true); closeCombo(); pe('divTickerSearch').blur(); }
+  }
+});
 
 function renderDivTopList(){
   const top=[...allStocks].filter(s=>s.yield>0&&s.price>0).sort((a,b)=>b.yield-a.yield).slice(0,8);
   pe('divTopList').innerHTML=top.map(s=>
-    `<button type="button" class="chip-btn" data-ticker="${s.code}">${s.code} <b>${s.yield.toFixed(1)} %</b></button>`
+    `<button type="button" class="chip-btn" data-ticker="${s.code}">${logoHTML(s.code,18)}${s.code} <b>${s.yield.toFixed(1)} %</b></button>`
   ).join('')||'<span class="note">Rendements non disponibles pour le moment.</span>';
 }
 pe('divTopList').addEventListener('click',e=>{
   const b=e.target.closest('[data-ticker]');
   if(!b)return;
-  pe('divTicker').value=b.dataset.ticker;
-  renderDivSim();
+  setDivTicker(b.dataset.ticker, true);
   window.scrollTo({top:0,behavior:'smooth'});
 });
 
@@ -1475,7 +1771,10 @@ function renderDivSim(){
   }
   const invested=shares0*stock.price;
   const fees=Math.round(invested*FEE);
-  const dps=stock.price*stock.yield/100;
+  const dps=stock.price*stock.yield/100;          /* dividende annuel par action */
+  const dpsMonth=dps/12;                            /* dividende mensuel par action */
+  const year1Div=shares0*dps;                       /* dividende annuel perçu, an 1 */
+  const year1Month=year1Div/12;                     /* équivalent mensuel, an 1 */
 
   let shares=shares0,cash=0,cum=0;
   const yearly=[];
@@ -1494,8 +1793,10 @@ function renderDivSim(){
 
   kpis.innerHTML=[
     ['Titres au départ',`${formatNumber(shares0)} <small style="font-size:12px;color:var(--muted);">(frais ${formatNumber(fees)} F)</small>`],
-    ['Dividende an 1',money(shares0*dps)],
-    [`Cumul sur ${years} an${years>1?'s':''}`,`<span style="color:var(--green)">${money(finalRow.cum)}</span>`],
+    ['Dividende / an (an 1)',`<span style="color:var(--green)">${money(year1Div)}</span>`],
+    ['Dividende / mois (an 1)',`<span style="color:var(--green)">${money(year1Month)}</span>`],
+    ['Dividende par action / an',`${money(dps)} <small style="font-size:12px;color:var(--muted);">soit ${money(dpsMonth)} / mois</small>`],
+    [`Cumul sur ${years} an${years>1?'s':''}`,`<span style="color:var(--accent)">${money(finalRow.cum)}</span>`],
     ['Titres à terme',reinvest?`${formatNumber(finalRow.shares)} <small style="font-size:12px;color:var(--muted);">(+${formatNumber(finalRow.shares-shares0)})</small>`:formatNumber(shares0)],
     ['Valeur à terme (cours actuel)',money(finalRow.value)]
   ].map(([a,b])=>`<div class="kpi-card"><div class="kpi-label">${a}</div><div class="kpi-value">${b}</div></div>`).join('');
@@ -1529,7 +1830,6 @@ function renderDivSim(){
     ${labels}
   </svg>`;
 }
-pe('divTicker').addEventListener('change',renderDivSim);
 pe('divAmount').addEventListener('input',renderDivSim);
 pe('divYears').addEventListener('input',renderDivSim);
 pe('divReinvest').addEventListener('change',renderDivSim);
