@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brvm-dashboard-v17';
+const CACHE_NAME = 'brvm-dashboard-v18';
 const ASSETS = [
   './',
   './index.html',
