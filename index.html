@@ -339,6 +339,29 @@
 
     .pie-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
 
+    /* Sélecteur du camembert : par titre / par secteur */
+    .seg-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .seg-btns button {
+      flex: 1;
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+      background: #0a1223;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .seg-btns button.active {
+      background: linear-gradient(180deg, #0ea5e9, #0284c7);
+      border-color: var(--accent);
+      color: #04121f;
+    }
+
     /* ---------- Contrôles ---------- */
     .controls {
       background: rgba(14, 22, 38, 0.92);
@@ -849,7 +872,7 @@
       <span class="dot" id="statusDot"></span>
       <span id="statusText">Connexion aux données BRVM…</span>
     </div>
-    <div class="status-pill" id="appVersion">v17</div>
+    <div class="status-pill" id="appVersion">v18</div>
   </div>
 </header>
 
@@ -867,18 +890,22 @@
 
     <div class="portfolio">
       <h2>💼 Mon portefeuille</h2>
-      <p class="note">Données privées dans ce navigateur. Pour chaque opération : <strong>coût d’achat = quantité × prix unitaire + frais totaux</strong> et <strong>CMP = coût d’achat ÷ quantité de l’opération</strong>. Exemple : 20 titres BOAB à 9 873 FCFA + 250 FCFA de frais → coût d’achat = 20 × 9 873 + 250 = 197 710 FCFA, CMP de l’opération = 197 710 ÷ 20 = 9 885,5 FCFA. Le CMP d’une position est la somme des coûts d’achat divisée par la quantité totale détenue ; il apparaît dans l’historique, ligne par ligne. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel), avec le poids en % à l’extérieur de chaque part. Prix : taper le montant tel quel (« 9873 » = 9 873 FCFA) ; point ou virgule = décimales (« 145.745 » = 145,745 FCFA) ; espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
+      <p class="note">Données privées dans ce navigateur. Pour chaque opération : <strong>coût d’achat = quantité × prix unitaire + frais totaux</strong> et <strong>CMP = coût d’achat ÷ quantité de l’opération</strong>. Exemple : 20 titres BOAB à 9 873 FCFA + 250 FCFA de frais → coût d’achat = 20 × 9 873 + 250 = 197 710 FCFA, CMP de l’opération = 197 710 ÷ 20 = 9 885,5 FCFA. Le CMP d’une position est la somme des coûts d’achat divisée par la quantité totale détenue ; il apparaît dans l’historique, ligne par ligne. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel), avec le poids en % à l’extérieur de chaque part. Le sélecteur « Par titre / Par secteur » permet d’afficher la répartition soit titre par titre, soit par secteur d’activité. Prix : taper le montant tel quel (« 9873 » = 9 873 FCFA) ; point ou virgule = décimales (« 145.745 » = 145,745 FCFA) ; espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
 
       <div class="kpi-grid" id="portKpis"></div>
 
       <div class="two-col">
         <div class="panel" style="margin-bottom:0;">
           <h3>Répartition du portefeuille (pondérée)</h3>
+          <div class="seg-btns" id="pieModeBtns" role="tablist" aria-label="Type de répartition">
+            <button type="button" data-mode="stock" class="active" role="tab" aria-selected="true">Par titre</button>
+            <button type="button" data-mode="sector" role="tab" aria-selected="false">Par secteur</button>
+          </div>
           <div class="pie-box" id="pieBox"></div>
           <p class="pie-note" id="pieNote"></p>
         </div>
         <div class="panel" style="margin-bottom:0;">
-          <h3>Détail par ligne</h3>
+          <h3 id="pieLegendTitle">Détail par ligne</h3>
           <div class="pie-legend" id="pieLegend"></div>
         </div>
       </div>
@@ -1175,6 +1202,9 @@
   let selectedStock = null;
   let favOnly = false;
   let favorites = JSON.parse(localStorage.getItem("brvm_favs") || "[]");
+
+  /* Mode du camembert : 'stock' (par titre) ou 'sector' (par secteur). */
+  let pieMode = "stock";
 
   /* ---------- Logos des entreprises ----------
      Les vrais logos ne sont pas fournis avec l'application (droits d'image).
@@ -1620,31 +1650,60 @@ function renderPortfolio(){const c=portfolioCalc(),k=[['Valeur de marché',c.mis
  renderPie();
 }
 
-/* Camembert pondéré : chaque position pèse sa valeur de marché (quantité × cours actuel).
+/* ═════════ CAMEMBERT (même emplacement, 2 vues au choix) ═════════
+   — mode « stock »  : une part par TITRE (valeur de marché de chaque ligne)
+   — mode « sector » : une part par SECTEUR (somme des lignes du secteur)
    Le poids en % de chaque part est inscrit À L'EXTÉRIEUR de l'anneau. */
 const PIE_COLORS=['#38bdf8','#34d399','#fbbf24','#f87171','#c084fc','#fb923c','#2dd4bf','#e879f9','#a3e635','#facc15','#60a5fa','#f43f5e','#4ade80','#f97316','#a78bfa','#22d3ee'];
+
+function pieGroups(c){
+  const rows=c.rows;
+  if(pieMode==='sector'){
+    const map=new Map();
+    rows.forEach(r=>{
+      if(r.val===null||!(r.val>0))return;
+      const st=allStocks.find(s=>s.code===r.code);
+      const sec=(st&&st.sector)?st.sector:'Autre';
+      const g=map.get(sec)||{key:sec,val:0,names:[]};
+      g.val+=r.val;
+      g.names.push(r.code);
+      map.set(sec,g);
+    });
+    return [...map.values()].sort((a,b)=>b.val-a.val);
+  }
+  return rows.filter(r=>r.val!==null&&r.val>0)
+    .map(r=>({key:r.code,val:r.val,names:[r.code]}))
+    .sort((a,b)=>b.val-a.val);
+}
+
 function renderPie(){
   const c=portfolioCalc();
-  const priced=c.rows.filter(r=>r.val!==null&&r.val>0).sort((a,b)=>b.val-a.val);
+  const groups=pieGroups(c);
   const unpriced=c.rows.filter(r=>r.val===null);
   const box=pe('pieBox'), legend=pe('pieLegend'), note=pe('pieNote');
+  const isSector = pieMode==='sector';
 
-  legend.innerHTML=priced.length?priced.map((p,i)=>{
+  pe('pieLegendTitle').textContent = isSector ? 'Détail par secteur' : 'Détail par ligne';
+
+  legend.innerHTML=groups.length?groups.map((p,i)=>{
     const col=PIE_COLORS[i%PIE_COLORS.length];
-    return `<div class="pie-item"><span class="pie-chip" style="background:${col}"></span>${logoHTML(p.code,22)}<strong>${p.code}</strong><span class="pie-w">${(p.val/c.value*100).toFixed(1)} %</span><span class="pie-v">${money(p.val)}</span></div>`;
+    const label = isSector
+      ? `<strong style="min-width:auto;">${p.key}</strong><span style="font-size:11px;color:var(--muted);margin-left:-4px;">${p.names.length} titre${p.names.length>1?'s':''}</span>`
+      : `${logoHTML(p.key,22)}<strong>${p.key}</strong>`;
+    return `<div class="pie-item"><span class="pie-chip" style="background:${col}"></span>${label}<span class="pie-w">${(p.val/c.value*100).toFixed(1)} %</span><span class="pie-v">${money(p.val)}</span></div>`;
   }).join(''):'';
 
-  note.textContent = unpriced.length
+  note.textContent = (unpriced.length
     ? unpriced.length+' position(s) sans cours actuel : non comptée(s) dans le graphique.'
-    : '';
+    : '') + (isSector ? ' Répartition par secteur d’activité.' : '');
 
-  if(!priced.length){
+  if(!groups.length){
     box.innerHTML=`<div class="pie-empty">Aucune position valorisée pour l’instant.<br>Ajoutez un achat dans le formulaire ci-dessous :<br>la répartition de votre portefeuille apparaîtra ici.</div>`;
     return;
   }
 
   const W=440,H=360,cx=W/2,cy=H/2,R=124,r=80,LR=R+26;
-  if(priced.length===1){
+  if(groups.length===1){
     const col=PIE_COLORS[0];
     box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition du portefeuille">
       <circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${col}" stroke-width="${R-r}"/>
@@ -1657,7 +1716,7 @@ function renderPie(){
 
   const total=c.value;
   let start=-Math.PI/2, svg='';
-  priced.forEach((p,i)=>{
+  groups.forEach((p,i)=>{
     const frac=p.val/total, ang=frac*Math.PI*2, end=start+ang;
     const large=ang>Math.PI?1:0;
     const x1=cx+R*Math.cos(start), y1=cy+R*Math.sin(start);
@@ -1667,20 +1726,35 @@ function renderPie(){
     const col=PIE_COLORS[i%PIE_COLORS.length];
     svg+=`<path d="M${x1.toFixed(2)},${y1.toFixed(2)} A${R},${R} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)} L${xi.toFixed(2)},${yi.toFixed(2)} A${r},${r} 0 ${large} 0 ${xj.toFixed(2)},${yj.toFixed(2)} Z" fill="${col}" stroke="#070c16" stroke-width="2"/>`;
 
-    /* Étiquette externe : code + poids en % au milieu angulaire de la part. */
+    /* Étiquette externe : code (ou nom du secteur) + poids en % au milieu angulaire de la part. */
     const mid=start+ang/2, cs=Math.cos(mid), sn=Math.sin(mid);
     const lx=cx+LR*cs, ly=cy+LR*sn;
     const anchor=cs>0.12?'start':(cs<-0.12?'end':'middle');
     const dy=sn<-0.6?-4:(sn>0.6?11:4);
-    svg+=`<text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anchor}" fill="${col}" font-size="10" font-weight="700">${p.code} ${(p.val/total*100).toFixed(1).replace('.',',')} %</text>`;
+    let label=p.key;
+    if(isSector && label.length>14) label=label.slice(0,13)+'…';
+    svg+=`<text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anchor}" fill="${col}" font-size="10" font-weight="700">${label} ${(p.val/total*100).toFixed(1).replace('.',',')} %</text>`;
     start=end;
   });
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition du portefeuille">
     ${svg}
     <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700">${money(total)}</text>
-    <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#94a3b8" font-size="11">valeur du portefeuille</text>
+    <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#94a3b8" font-size="11">${isSector?'valeur par secteur':'valeur du portefeuille'}</text>
   </svg>`;
 }
+
+/* Sélecteur « Par titre / Par secteur » : on ne change que la vue affichée. */
+pe('pieModeBtns').addEventListener('click', e => {
+  const b=e.target.closest('button[data-mode]');
+  if(!b||b.dataset.mode===pieMode) return;
+  pieMode=b.dataset.mode;
+  pe('pieModeBtns').querySelectorAll('button').forEach(x=>{
+    const on=x===b;
+    x.classList.toggle('active',on);
+    x.setAttribute('aria-selected',on?'true':'false');
+  });
+  renderPie();
+});
 
 function refreshPortStocks(){
   const sel=pe('portCode'),old=sel.value;
