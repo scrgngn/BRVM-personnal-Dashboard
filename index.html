@@ -983,6 +983,7 @@
             <th class="num">Valeur de marché</th>
             <th class="num">P/L latente</th>
             <th class="num">Poids</th>
+            <th class="num">Dividende annuel<br>théorique</th>
           </tr></thead>
           <tbody id="portPositions"></tbody>
         </table>
@@ -1698,9 +1699,11 @@ function viewOps(){
  const ids=view==='all'?Object.keys(BOOKS):[view];
  return ids.flatMap(id=>BOOKS[id].ops.map(o=>({...o,book:id}))).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
 }
-function renderPortfolio(){const c=viewCalc(),all=view==='all',k=[['Valeur de marché',c.missing?'Partielle '+money(c.value):money(c.value)],['Coût d’achat total',money(c.cost)],['P/L latente',c.missing?'N/D':money(c.value-c.cost)],['P/L réalisée',money(c.realized)]];
+/* Dividende théorique annuel = quantité × cours actuel × rendement. null si cours ou rendement absent. */
+function annualDividend(r){const y=allStocks.find(s=>s.code===r.code)?.yield;return r.price!==null&&y>0?r.qty*r.price*y/100:null;}
+function renderPortfolio(){const c=viewCalc(),all=view==='all',divs=c.rows.map(annualDividend),divTotal=divs.reduce((t,d)=>t+(d||0),0),divMissing=divs.some(d=>d===null),k=[['Valeur de marché',c.missing?'Partielle '+money(c.value):money(c.value)],['Coût d’achat total',money(c.cost)],['P/L latente',c.missing?'N/D':money(c.value-c.cost)],['P/L réalisée',money(c.realized)],['Dividende théorique annuel',(divMissing?'Partiel ':'')+money(Math.round(divTotal))]];
  pe('portKpis').innerHTML=k.map(([a,b])=>`<div class="kpi-card"><div class="kpi-label">${a}</div><div class="kpi-value">${b}</div></div>`).join('');
- pe('portPositions').innerHTML=c.rows.map(r=>`<tr><td><span class="logo-cell">${logoHTML(r.code,24)}<strong>${r.code}</strong></span>${all?`<span class="book-split">${r.split.map(x=>esc(names[x.id])+' : '+fmt(x.qty)).join(', ')}</span>`:''}</td><td class="num">${fmt(r.qty)}</td><td class="num">${money(r.cost)}</td><td class="num"><strong style="color:var(--accent);">${money(r.cmp)}</strong></td><td class="num">${r.price===null?'N/D':money(r.price)}</td><td class="num">${r.val===null?'N/D':money(r.val)}</td><td class="num">${r.val===null?'N/D':money(r.val-r.cost)}</td><td class="num">${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join('')||'<tr><td colspan="8">Aucune position</td></tr>';
+ pe('portPositions').innerHTML=c.rows.map(r=>`<tr><td><span class="logo-cell">${logoHTML(r.code,24)}<strong>${r.code}</strong></span>${all?`<span class="book-split">${r.split.map(x=>esc(names[x.id])+' : '+fmt(x.qty)).join(', ')}</span>`:''}</td><td class="num">${fmt(r.qty)}</td><td class="num">${money(r.cost)}</td><td class="num"><strong style="color:var(--accent);">${money(r.cmp)}</strong></td><td class="num">${r.price===null?'N/D':money(r.price)}</td><td class="num">${r.val===null?'N/D':money(r.val)}</td><td class="num">${r.val===null?'N/D':money(r.val-r.cost)}</td><td class="num">${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td><td class="num">${annualDividend(r)===null?'N/D':money(Math.round(annualDividend(r)))}</td></tr>`).join('')||'<tr><td colspan="9">Aucune position</td></tr>';
  pe('histBookTh').hidden=!all;
  pe('portHistory').innerHTML=viewOps().reverse().map(o=>{
    const cout=o.qty*o.price+o.fees, cmp=cout/o.qty;
