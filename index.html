@@ -1584,7 +1584,7 @@ function renderPie(){
     return;
   }
 
-  const W=420,H=340,cx=W/2,cy=H/2,R=132,r=84,LR=R+20;
+  const W=440,H=360,cx=W/2,cy=H/2,R=124,r=80,LR=R+26;
   if(priced.length===1){
     const col=PIE_COLORS[0];
     box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition du portefeuille">
@@ -1613,8 +1613,7 @@ function renderPie(){
     const lx=cx+LR*cs, ly=cy+LR*sn;
     const anchor=cs>0.12?'start':(cs<-0.12?'end':'middle');
     const dy=sn<-0.6?-4:(sn>0.6?11:4);
-    svg+=`<text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anchor}" fill="${col}" font-size="12.5" font-weight="750">${p.code} ${fmt(p.val/total*100)} %</text>`;
-    start=end;
+    svg+=`<text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anchor}" fill="${col}" font-size="10" font-weight="700">${p.code} ${(p.val/total*100).toFixed(1).replace('.',',')} %</text>`;    start=end;
   });
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition du portefeuille">
     ${svg}
