@@ -4,8 +4,8 @@
   "description": "Cours et analyse des actions cotées à la BRVM",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0f172a",
+  "background_color": "#fbf9fd",
+  "theme_color": "#bfe8df",
   "icons": [
     {
       "src": "icon.svg",

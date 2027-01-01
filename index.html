@@ -3,35 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#070c16" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#bfe8df" />
+  <meta name="color-scheme" content="light" />
   <meta name="description" content="Tableau de bord interactif des actions cotées à la BRVM : portefeuille avec répartition graphique, simulateur de dividendes, cours, RSI 14, PER, rendement et score d'aide à la décision." />
   <title>BRVM — Portefeuille, Marché &amp; Dividendes</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <style>
     :root {
-      --bg: #070c16;
-      --bg-grad: radial-gradient(1200px 600px at 15% -10%, rgba(56,189,248,.16), transparent 60%),
-                 radial-gradient(900px 500px at 110% 0%, rgba(168,85,247,.12), transparent 55%);
-      --surface: #0e1626;
-      --surface-2: #151f33;
-      --surface-3: #0a1120;
-      --border: rgba(148, 163, 184, 0.18);
-      --border-strong: rgba(148, 163, 184, 0.32);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --green: #34d399;
-      --green-bg: rgba(52, 211, 153, 0.14);
-      --red: #f87171;
-      --red-bg: rgba(248, 113, 113, 0.14);
-      --amber: #fbbf24;
-      --amber-bg: rgba(251, 191, 36, 0.14);
-      --violet: #c084fc;
+      --bg: #fbf9fd;
+      --bg-grad: radial-gradient(1200px 600px at 15% -10%, rgba(150,220,208,.35), transparent 60%),
+                 radial-gradient(900px 500px at 110% 0%, rgba(255,190,170,.30), transparent 55%);
+      --surface: #ffffff;
+      --surface-2: #f3f1fb;
+      --surface-3: #fbfaff;
+      --border: rgba(60,100,98,0.18);
+      --border-strong: rgba(60,100,98,0.32);
+      --text: #34404f;
+      --muted: #66707f;
+      --accent: #337f77;
+      --accent-dark: #0f6b65;
+      --green: #2f7d52;
+      --green-bg: rgba(21,128,61,0.14);
+      --red: #b94a60;
+      --red-bg: rgba(198,47,69,0.14);
+      --amber: #96651c;
+      --amber-bg: rgba(217,140,0,0.14);
+      --violet: #7b68bd;
       --radius: 14px;
-      --shadow: 0 10px 30px -18px rgba(0, 0, 0, .9);
+      --shadow: 0 10px 30px -18px rgba(23,60,56,0.25);
       --nav-h: 62px;
     }
 
@@ -58,7 +58,7 @@
 
     /* ---------- En-tête ---------- */
     header {
-      background: rgba(7, 12, 22, 0.82);
+      background: rgba(255,255,255,0.82);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -81,14 +81,14 @@
     .brand { display: flex; align-items: center; gap: 11px; }
 
     .brand-badge {
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      color: #06101f;
+      background: linear-gradient(135deg, #b8e6dc, #d6ccf5);
+      color: #17403b;
       font-weight: 800;
       font-size: 13px;
       padding: 6px 10px;
       border-radius: 10px;
       letter-spacing: 0.6px;
-      box-shadow: 0 6px 18px -8px rgba(56, 189, 248, .9);
+      box-shadow: 0 6px 18px -8px rgba(15,118,110,.9);
     }
 
     h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
@@ -97,7 +97,7 @@
       font-size: 12px;
       padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(21, 31, 51, 0.85);
+      background: rgba(255,255,255,0.85);
       border: 1px solid var(--border);
       color: var(--muted);
       display: flex;
@@ -111,9 +111,9 @@
     .dot.live { background: var(--green); animation: pulse 2.4s ease-out infinite; }
 
     @keyframes pulse {
-      0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, .55); }
-      70%  { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+      0%   { box-shadow: 0 0 0 0 rgba(21,128,61,.55); }
+      70%  { box-shadow: 0 0 0 7px rgba(21,128,61,0); }
+      100% { box-shadow: 0 0 0 0 rgba(21,128,61,0); }
     }
 
     .container { max-width: 1240px; margin: 0 auto; padding: 18px 16px 0; }
@@ -127,7 +127,7 @@
       justify-content: center;
       gap: 8px;
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-      background: rgba(7, 12, 22, 0.92);
+      background: rgba(255,255,255,0.92);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
@@ -143,7 +143,7 @@
       min-height: 48px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: linear-gradient(180deg, #141e33, #101828);
+      background: linear-gradient(180deg, #ffffff, #f4f9f8);
       color: var(--muted);
       font-size: 13px;
       font-weight: 700;
@@ -155,10 +155,10 @@
     .nav-btn .nav-ico { font-size: 17px; line-height: 1; }
 
     .nav-btn.active {
-      background: linear-gradient(180deg, #0ea5e9, #0284c7);
-      border-color: var(--accent);
-      color: #04121f;
-      box-shadow: 0 8px 24px -12px rgba(56, 189, 248, 1);
+      background: linear-gradient(180deg, #bfe8df, #a6ddd2);
+      border-color: #8fd0c3;
+      color: #17403b;
+      box-shadow: 0 8px 24px -12px rgba(15,118,110,1);
     }
 
     /* ---------- Pages ---------- */
@@ -175,7 +175,7 @@
     }
 
     .kpi-card {
-      background: linear-gradient(180deg, rgba(21, 31, 51, 0.92), rgba(14, 22, 38, 0.92));
+      background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.92));
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 13px 15px;
@@ -212,7 +212,7 @@
 
     /* ---------- Panneaux ---------- */
     .panel {
-      background: rgba(10, 17, 32, 0.75);
+      background: rgba(244,249,248,0.75);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 15px;
@@ -261,7 +261,7 @@
       overflow: hidden;
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: linear-gradient(90deg, #0a1223, #0d1729, #0a1223);
+      background: linear-gradient(90deg, #ffffff, #eaf4f2, #ffffff);
       margin-bottom: 16px;
       padding: 9px 0;
       position: relative;
@@ -290,7 +290,7 @@
       padding: 2px 4px;
       border-radius: 8px;
     }
-    .ticker-item:hover { background: rgba(56,189,248,.1); }
+    .ticker-item:hover { background: rgba(15,118,110,.1); }
     .ticker-item strong { font-weight: 750; letter-spacing: .02em; }
     .ticker-item .tk-price { color: var(--muted); }
     .ticker-item .tk-up { color: var(--green); font-weight: 700; }
@@ -303,7 +303,7 @@
       align-items: center;
       justify-content: center;
       min-height: 320px;
-      background: radial-gradient(500px 200px at 50% 0%, rgba(56, 189, 248, .07), transparent 70%), #070d1a;
+      background: radial-gradient(500px 200px at 50% 0%, rgba(15,118,110,.07), transparent 70%), #f7faf9;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
@@ -325,7 +325,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: #0a1223;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 12px;
@@ -352,19 +352,19 @@
       padding: 6px 10px;
       font-size: 12px;
       border-radius: 9px;
-      background: #0a1223;
+      background: #ffffff;
       color: var(--muted);
       font-weight: 700;
     }
     .seg-btns button.active {
-      background: linear-gradient(180deg, #0ea5e9, #0284c7);
-      border-color: var(--accent);
-      color: #04121f;
+      background: linear-gradient(180deg, #bfe8df, #a6ddd2);
+      border-color: #8fd0c3;
+      color: #17403b;
     }
 
     /* ---------- Contrôles ---------- */
     .controls {
-      background: rgba(14, 22, 38, 0.92);
+      background: rgba(255,255,255,0.92);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 12px;
@@ -392,12 +392,12 @@
       min-height: 42px;
     }
 
-    input::placeholder { color: #64748b; }
+    input::placeholder { color: #7a8b8c; }
     input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; min-height: 0; }
 
     input:focus, select:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, .18);
+      box-shadow: 0 0 0 3px rgba(15,118,110,.18);
     }
 
     select { cursor: pointer; }
@@ -405,7 +405,7 @@
     button {
       cursor: pointer;
       font-weight: 650;
-      background: linear-gradient(180deg, #1b2740, #141e33);
+      background: linear-gradient(180deg, #ffffff, #ffffff);
     }
 
     button:hover { border-color: var(--accent); }
@@ -417,15 +417,15 @@
     }
 
     button.active {
-      background: linear-gradient(180deg, #0ea5e9, #0284c7);
-      border-color: var(--accent);
-      color: #04121f;
-      box-shadow: 0 8px 20px -12px rgba(56, 189, 248, 1);
+      background: linear-gradient(180deg, #bfe8df, #a6ddd2);
+      border-color: #8fd0c3;
+      color: #17403b;
+      box-shadow: 0 8px 20px -12px rgba(15,118,110,1);
     }
 
     button.danger-btn {
-      background: linear-gradient(180deg, #3f1520, #2a0f18);
-      border-color: rgba(248, 113, 113, 0.45);
+      background: linear-gradient(180deg, #fff0f2, #ffe4e8);
+      border-color: rgba(198,47,69,0.45);
       color: var(--red);
       font-weight: 700;
       min-height: 34px;
@@ -434,13 +434,13 @@
     }
 
     button.danger-btn:hover {
-      background: linear-gradient(180deg, #55202c, #3a1520);
+      background: linear-gradient(180deg, #ffe4e8, #ffd6dc);
       border-color: var(--red);
-      box-shadow: 0 6px 16px -10px rgba(248, 113, 113, .8);
+      box-shadow: 0 6px 16px -10px rgba(198,47,69,.8);
     }
 
     .chip-btn {
-      background: #0a1223;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 999px;
       min-height: 38px;
@@ -464,8 +464,8 @@
 
     /* ---------- Aperçu en direct de l'opération (coût d'achat, CMP) ---------- */
     .op-preview {
-      background: rgba(56, 189, 248, 0.07);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15,118,110,0.07);
+      border: 1px solid rgba(15,118,110,0.35);
       border-radius: 10px;
       padding: 10px 13px;
       font-size: 13px;
@@ -490,10 +490,10 @@
       left: 0; right: 0;
       max-height: 310px;
       overflow-y: auto;
-      background: #0b1322;
+      background: #ffffff;
       border: 1px solid var(--border-strong);
       border-radius: 12px;
-      box-shadow: 0 24px 50px -20px rgba(0,0,0,1);
+      box-shadow: 0 24px 50px -20px rgba(23,60,56,0.28);
       padding: 4px;
       -webkit-overflow-scrolling: touch;
     }
@@ -512,7 +512,7 @@
       min-height: 44px;
       font-size: 12.5px;
     }
-    .combo-item:hover, .combo-item.sel { background: rgba(56,189,248,.12); border-color: var(--border); }
+    .combo-item:hover, .combo-item.sel { background: rgba(15,118,110,.12); border-color: var(--border); }
     .combo-item .ci-code { font-weight: 750; min-width: 52px; }
     .combo-item .ci-name { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .combo-item .ci-y { color: var(--green); font-weight: 750; white-space: nowrap; }
@@ -520,19 +520,19 @@
 
     /* ---------- Tableaux ---------- */
     .table-wrap {
-      background: rgba(14, 22, 38, 0.92);
+      background: rgba(255,255,255,0.92);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow-x: auto;
       box-shadow: var(--shadow);
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
-      scrollbar-color: #334155 transparent;
+      scrollbar-color: #b9cbc9 transparent;
       margin-bottom: 16px;
     }
 
     .table-wrap::-webkit-scrollbar { height: 8px; }
-    .table-wrap::-webkit-scrollbar-thumb { background: #2b3a55; border-radius: 8px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: #b9cbc9; border-radius: 8px; }
 
     table {
       width: 100%;
@@ -544,7 +544,7 @@
     th, td {
       padding: 12px 13px;
       text-align: left;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      border-bottom: 1px solid rgba(60,100,98,0.12);
       font-size: 13px;
       vertical-align: middle;
     }
@@ -553,7 +553,7 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      background: #0c1424;
+      background: #e8f2f0;
       color: var(--muted);
       font-weight: 650;
       font-size: 11px;
@@ -563,13 +563,13 @@
       border-bottom: 1px solid var(--border-strong);
     }
 
-    tbody tr:nth-child(even) { background: rgba(148, 163, 184, 0.025); }
+    tbody tr:nth-child(even) { background: rgba(60,100,98,0.025); }
 
     tr.stock-row { cursor: pointer; transition: background .14s ease; }
-    tr.stock-row:hover { background: rgba(56, 189, 248, 0.09); }
+    tr.stock-row:hover { background: rgba(15,118,110,0.09); }
 
-    tr.stock-row.up { box-shadow: inset 3px 0 0 0 rgba(52, 211, 153, .75); }
-    tr.stock-row.down { box-shadow: inset 3px 0 0 0 rgba(248, 113, 113, .75); }
+    tr.stock-row.up { box-shadow: inset 3px 0 0 0 rgba(21,128,61,.75); }
+    tr.stock-row.down { box-shadow: inset 3px 0 0 0 rgba(198,47,69,.75); }
 
     tbody tr:last-child td { border-bottom: none; }
 
@@ -586,7 +586,7 @@
 
     .pos { color: var(--green); background: var(--green-bg); }
     .neg { color: var(--red); background: var(--red-bg); }
-    .neu { color: var(--muted); background: rgba(148, 163, 184, 0.14); }
+    .neu { color: var(--muted); background: rgba(60,100,98,0.14); }
     .warn { color: var(--amber); background: var(--amber-bg); }
 
     .fav-btn {
@@ -594,13 +594,13 @@
       border: none;
       font-size: 17px;
       padding: 2px 6px;
-      color: #475569;
+      color: #9aabac;
       min-height: 0;
       transition: color .15s ease, transform .15s ease;
     }
 
-    .fav-btn:hover { color: #fbbf24; transform: scale(1.15); }
-    .fav-btn.starred { color: #fbbf24; text-shadow: 0 0 12px rgba(251, 191, 36, .55); }
+    .fav-btn:hover { color: #a86400; transform: scale(1.15); }
+    .fav-btn.starred { color: #a86400; text-shadow: 0 0 12px rgba(217,140,0,.55); }
 
     .score-bar { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 
@@ -614,12 +614,12 @@
     /* ---------- Fiche détaillée ---------- */
     .detail-view {
       display: none;
-      background: linear-gradient(180deg, rgba(21, 31, 51, 0.96), rgba(14, 22, 38, 0.96));
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.96));
       border: 1px solid var(--border-strong);
       border-radius: 18px;
       padding: 20px;
       margin-bottom: 18px;
-      box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 1);
+      box-shadow: 0 24px 60px -30px rgba(23,60,56,0.28);
       scroll-margin-top: 96px;
     }
 
@@ -652,7 +652,7 @@
     }
 
     .panel-inner {
-      background: rgba(10, 17, 32, 0.75);
+      background: rgba(244,249,248,0.75);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 15px;
@@ -670,7 +670,7 @@
     .chart-box {
       width: 100%;
       height: 280px;
-      background: radial-gradient(600px 220px at 50% 0%, rgba(56, 189, 248, .08), transparent 70%), #070d1a;
+      background: radial-gradient(600px 220px at 50% 0%, rgba(15,118,110,.08), transparent 70%), #f7faf9;
       border-radius: 12px;
       padding: 6px;
       border: 1px solid var(--border);
@@ -680,7 +680,7 @@
     .metric-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 
     .metric-item {
-      background: linear-gradient(180deg, #0f1a2e, #0a1223);
+      background: linear-gradient(180deg, #f4f9f8, #ffffff);
       padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -702,10 +702,10 @@
 
     .sim-row { display: flex; gap: 8px; margin-bottom: 12px; }
 
-    .sim-row input { flex: 1; background: #070d1a; font-size: 15px; font-weight: 650; }
+    .sim-row input { flex: 1; background: #f7faf9; font-size: 15px; font-weight: 650; }
 
     .sim-result {
-      background: #070d1a;
+      background: #f7faf9;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
@@ -718,7 +718,7 @@
       gap: 10px;
       margin-bottom: 8px;
       padding-bottom: 8px;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
+      border-bottom: 1px dashed rgba(60,100,98,0.16);
     }
 
     .sim-result p:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
@@ -726,7 +726,7 @@
     .div-chart {
       width: 100%;
       height: 220px;
-      background: radial-gradient(600px 220px at 50% 0%, rgba(52, 211, 153, .07), transparent 70%), #070d1a;
+      background: radial-gradient(600px 220px at 50% 0%, rgba(21,128,61,.07), transparent 70%), #f7faf9;
       border-radius: 12px;
       padding: 6px;
       border: 1px solid var(--border);
@@ -736,7 +736,7 @@
 
     /* ---------- Portefeuille / blocs ---------- */
     .portfolio {
-      background: rgba(14, 22, 38, 0.92);
+      background: rgba(255,255,255,0.92);
       border: 1px solid var(--border);
       padding: 18px;
       border-radius: 18px;
@@ -807,9 +807,9 @@
     .port-form button[type="submit"] {
       align-self: start;
       margin-top: 20px;
-      background: linear-gradient(180deg, #0ea5e9, #0284c7);
-      border-color: var(--accent);
-      color: #04121f;
+      background: linear-gradient(180deg, #bfe8df, #a6ddd2);
+      border-color: #8fd0c3;
+      color: #17403b;
       height: 42px;
       min-height: 42px;
     }
@@ -827,8 +827,8 @@
     button:disabled { opacity: .5; cursor: not-allowed; }
 
     .storage-warn {
-      background: rgba(251, 191, 36, .12);
-      border: 1px solid rgba(251, 191, 36, .45);
+      background: rgba(217,140,0,.12);
+      border: 1px solid rgba(217,140,0,.45);
       color: var(--amber);
       border-radius: 12px;
       padding: 12px 14px;
@@ -1235,7 +1235,7 @@
      Déposez un fichier par titre dans un dossier « logos/ » à côté de index.html
      (logos/SNTS.png, logos/EGBC.png…) : il s'affiche automatiquement partout.
      En leur absence, un monogramme coloré aux couleurs du titre prend le relais. */
-  const LOGO_COLORS = ['#38bdf8','#34d399','#fbbf24','#fb7185','#c084fc','#fb923c','#2dd4bf','#e879f9','#a3e635','#facc15','#60a5fa','#f472b6'];
+  const LOGO_COLORS = ['#a9dcf0','#b5e3c6','#fadf9e','#f8b8c0','#d3c2ee','#fbcba4','#aee3dc','#f0c4e4','#d3e7a6','#f8e69c','#bdd0f2','#f7c3dc'];
   function hashCode(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h;}
   function logoHTML(code,size){
     size = size || 28;
@@ -1716,7 +1716,7 @@ function renderPortfolio(){const c=viewCalc(),all=view==='all',divs=c.rows.map(a
    — mode « stock »  : une part par TITRE (valeur de marché de chaque ligne)
    — mode « sector » : une part par SECTEUR (somme des lignes du secteur)
    Le poids en % de chaque part est inscrit À L'EXTÉRIEUR de l'anneau. */
-const PIE_COLORS=['#38bdf8','#34d399','#fbbf24','#f87171','#c084fc','#fb923c','#2dd4bf','#e879f9','#a3e635','#facc15','#60a5fa','#f43f5e','#4ade80','#f97316','#a78bfa','#22d3ee'];
+const PIE_COLORS=['#8ecae6','#a8d8b9','#f6d186','#f4a6a6','#c3b1e1','#f8bc8c','#95d5ce','#e8b4d8','#c5dc93','#f3e08e','#a9c1ea','#ee9fb4','#b2dfb0','#f5b78a','#bcb5e8','#9fdce6'];
 
 function pieGroups(c){
   const rows=c.rows;
@@ -1769,8 +1769,8 @@ function renderPie(){
     const col=PIE_COLORS[0];
     box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition du portefeuille">
       <circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${col}" stroke-width="${R-r}"/>
-      <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700">${money(c.value)}</text>
-      <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#94a3b8" font-size="11">valeur du portefeuille</text>
+      <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#17302e" font-size="15" font-weight="700">${money(c.value)}</text>
+      <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#56696a" font-size="11">valeur du portefeuille</text>
       <text x="${cx}" y="${cy-R-4}" text-anchor="middle" fill="${col}" font-size="13.5" font-weight="750">100 %</text>
     </svg>`;
     return;
@@ -1786,7 +1786,7 @@ function renderPie(){
     const xi=cx+r*Math.cos(end),   yi=cy+r*Math.sin(end);
     const xj=cx+r*Math.cos(start), yj=cy+r*Math.sin(start);
     const col=PIE_COLORS[i%PIE_COLORS.length];
-    svg+=`<path d="M${x1.toFixed(2)},${y1.toFixed(2)} A${R},${R} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)} L${xi.toFixed(2)},${yi.toFixed(2)} A${r},${r} 0 ${large} 0 ${xj.toFixed(2)},${yj.toFixed(2)} Z" fill="${col}" stroke="#070c16" stroke-width="2"/>`;
+    svg+=`<path d="M${x1.toFixed(2)},${y1.toFixed(2)} A${R},${R} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)} L${xi.toFixed(2)},${yi.toFixed(2)} A${r},${r} 0 ${large} 0 ${xj.toFixed(2)},${yj.toFixed(2)} Z" fill="${col}" stroke="#f2f7f6" stroke-width="2"/>`;
 
     /* Étiquette externe : code (ou nom du secteur) + poids en % au milieu angulaire de la part. */
     const mid=start+ang/2, cs=Math.cos(mid), sn=Math.sin(mid);
@@ -1800,8 +1800,8 @@ function renderPie(){
   });
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition du portefeuille">
     ${svg}
-    <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700">${money(total)}</text>
-    <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#94a3b8" font-size="11">${isSector?'valeur par secteur':'valeur du portefeuille'}</text>
+    <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#17302e" font-size="15" font-weight="700">${money(total)}</text>
+    <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#56696a" font-size="11">${isSector?'valeur par secteur':'valeur du portefeuille'}</text>
   </svg>`;
 }
 
@@ -2148,19 +2148,19 @@ if(!stock||!(amount>0)||!(stock.price>0)){
   let bars='',cumLine='',labels='';
   yearly.forEach((r,i)=>{
     const x=L+i*xw+xw*0.15,w=xw*0.7,y=yD(r.div);
-    bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(H-B-y).toFixed(1)}" rx="3" fill="rgba(52,211,153,.55)"/>`;
-    if(yearly.length<=12)labels+=`<text x="${(x+w/2).toFixed(1)}" y="${H-9}" text-anchor="middle" fill="#94a3b8" font-size="10">A${r.year}</text>`;
+    bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(H-B-y).toFixed(1)}" rx="3" fill="rgba(21,128,61,.55)"/>`;
+    if(yearly.length<=12)labels+=`<text x="${(x+w/2).toFixed(1)}" y="${H-9}" text-anchor="middle" fill="#56696a" font-size="10">A${r.year}</text>`;
   });
   yearly.forEach((r,i)=>{cumLine+=(i?' L':'M')+(L+i*xw+xw/2).toFixed(1)+','+yC(r.cum).toFixed(1);});
   const compact=v=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v);
   const grid=[0.25,0.5,0.75,1].map(k=>{
     const yy=yC(maxCum*k).toFixed(1);
-    return `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="rgba(148,163,184,.14)" stroke-width="1"/><text x="${L-8}" y="${(+yy+3.5).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10">${compact(maxCum*k)}</text>`;
+    return `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="rgba(60,100,98,.14)" stroke-width="1"/><text x="${L-8}" y="${(+yy+3.5).toFixed(1)}" text-anchor="end" fill="#56696a" font-size="10">${compact(maxCum*k)}</text>`;
   }).join('');
   chart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Dividendes projetés par année">
-    <defs><linearGradient id="divGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399" stop-opacity=".55"/><stop offset="100%" stop-color="#34d399" stop-opacity=".12"/></linearGradient></defs>
-    ${grid}${bars}<path d="${cumLine}" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
-    <g transform="translate(${L},12)"><rect x="0" y="-10" width="10" height="10" rx="2" fill="rgba(52,211,153,.55)"/><text x="15" y="-1" fill="#94a3b8" font-size="11">Dividende de l’année</text><circle cx="165" cy="-5" r="4" fill="#38bdf8"/><text x="174" y="-1" fill="#94a3b8" font-size="11">Cumul</text></g>
+    <defs><linearGradient id="divGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#15803d" stop-opacity=".55"/><stop offset="100%" stop-color="#15803d" stop-opacity=".12"/></linearGradient></defs>
+    ${grid}${bars}<path d="${cumLine}" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round"/>
+    <g transform="translate(${L},12)"><rect x="0" y="-10" width="10" height="10" rx="2" fill="rgba(21,128,61,.55)"/><text x="15" y="-1" fill="#56696a" font-size="11">Dividende de l’année</text><circle cx="165" cy="-5" r="4" fill="#0f766e"/><text x="174" y="-1" fill="#56696a" font-size="11">Cumul</text></g>
     ${labels}
   </svg>`;
 }
@@ -2243,8 +2243,8 @@ function updateHistoryChart(){
     return;
   }
 
-  const lines=[{name:'Cours',color:'#38bdf8',data:values}];
-  for(const [n,color] of [[20,'#fbbf24'],[50,'#34d399'],[200,'#c084fc']]){
+  const lines=[{name:'Cours',color:'#0f766e',data:values}];
+  for(const [n,color] of [[20,'#a86400'],[50,'#15803d'],[200,'#7c4ddb']]){
     lines.push({name:'MM'+n,color,data:values.map((_,i)=>offset+i+1<n?null:full.slice(offset+i+1-n,offset+i+1).reduce((a,b)=>a+b,0)/n)});
   }
   const all=lines.flatMap(l=>l.data.filter(v=>v!==null)),
@@ -2257,8 +2257,8 @@ function updateHistoryChart(){
   let grid='';
   for(let k=0;k<=3;k++){
     const v=min+range*k/3, yy=y(v).toFixed(1);
-    grid+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="rgba(148,163,184,.16)" stroke-width="1"/>`
-        +`<text x="${L-9}" y="${(+yy+3.5).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10.5">${compact(v)}</text>`;
+    grid+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="rgba(60,100,98,.16)" stroke-width="1"/>`
+        +`<text x="${L-9}" y="${(+yy+3.5).toFixed(1)}" text-anchor="end" fill="#56696a" font-size="10.5">${compact(v)}</text>`;
   }
 
   const price=lines[0];
@@ -2273,12 +2273,12 @@ function updateHistoryChart(){
   const paths=lines.map(l=>{let d='';l.data.forEach((v,i)=>{if(v!==null)d+=(d?' L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)});return d?`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${l.name==='Cours'?2.6:1.8}" stroke-linecap="round" stroke-linejoin="round"${l.name==='Cours'?'':' stroke-dasharray="6 5" opacity=".9"'}/>`:''}).join('');
 
   const lastIdx=price.data.length-1, lastVal=price.data[lastIdx];
-  const dot=`<circle cx="${x(lastIdx).toFixed(1)}" cy="${y(lastVal).toFixed(1)}" r="4.5" fill="#38bdf8" stroke="#070d1a" stroke-width="2"/>`
-           +`<text x="${Math.min(x(lastIdx),W-R-4).toFixed(1)}" y="${Math.max(y(lastVal)-10,T+12).toFixed(1)}" text-anchor="end" fill="#e2e8f0" font-size="11.5" font-weight="700">${compact(lastVal)}</text>`;
+  const dot=`<circle cx="${x(lastIdx).toFixed(1)}" cy="${y(lastVal).toFixed(1)}" r="4.5" fill="#0f766e" stroke="#f7faf9" stroke-width="2"/>`
+           +`<text x="${Math.min(x(lastIdx),W-R-4).toFixed(1)}" y="${Math.max(y(lastVal)-10,T+12).toFixed(1)}" text-anchor="end" fill="#17302e" font-size="11.5" font-weight="700">${compact(lastVal)}</text>`;
 
   const legend=lines.map((l,i)=>`<g transform="translate(${L+i*92},16)"><circle cx="4" cy="-4" r="4" fill="${l.color}"/><text x="13" y="0" fill="${l.color}" font-size="11.5" font-weight="600">${l.name}</text></g>`).join('');
 
-  pe('chartContainer').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Historique et moyennes mobiles"><defs><linearGradient id="brvmArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity=".28"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>${grid}${area}${paths}${dot}${legend}</svg>`;
+  pe('chartContainer').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Historique et moyennes mobiles"><defs><linearGradient id="brvmArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f766e" stop-opacity=".28"/><stop offset="100%" stop-color="#0f766e" stop-opacity="0"/></linearGradient></defs>${grid}${area}${paths}${dot}${legend}</svg>`;
 
   if(selectedStock.price>0){
     const last=full[full.length-1], gap=Math.abs(last-selectedStock.price)/selectedStock.price*100;
