@@ -1911,12 +1911,10 @@ pe('portHistory').addEventListener('click',e=>{
   if(confirm('Supprimer définitivement cette opération de « '+names[id]+' » ?')){BOOKS[id].ops=next;savePort(id);renderPortfolio();pe('portMsg').textContent='Opération supprimée.';}
 });
 function downloadPort(){
-  const data=view==='all'
-    ?{version:3,names,portfolios:{p1:BOOKS.p1.ops,p2:BOOKS.p2.ops}}
-    :{version:2,name:names[view],operations:BOOKS[view].ops};
-  const name={p1:'portefeuille-1-brvm.json',p2:'portefeuille-2-brvm.json',all:'portefeuilles-consolides-brvm.json'}[view];
+  /* Un seul fichier pour les deux portefeuilles, quelle que soit la vue affichée. */
+  const data={version:3,names,portfolios:{p1:BOOKS.p1.ops,p2:BOOKS.p2.ops}};
   const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');
-  a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+  a.href=u;a.download='portefeuilles-brvm.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 pe('portExport').addEventListener('click',downloadPort);pe('portImport').addEventListener('click',()=>pe('portFile').click());
 function checkOps(ops){
@@ -1931,18 +1929,19 @@ pe('portFile').addEventListener('change',async e=>{
     if(f.size>2000000)throw Error('Fichier trop volumineux');
     const raw=JSON.parse(await f.text());
     let incoming;
-    if(view==='all'){
-      if(raw.version!==3)throw Error('ce fichier ne contient qu’un portefeuille. Sélectionnez l’un des deux portefeuilles avant de l’importer');
+    const both=raw.version===3;
+    if(both){
       incoming={p1:checkOps(raw.portfolios?.p1),p2:checkOps(raw.portfolios?.p2)};
     }else{
-      if(raw.version===3)throw Error('ce fichier contient les deux portefeuilles. Sélectionnez la vue consolidée avant de l’importer');
+      /* Anciennes sauvegardes d'un seul portefeuille : toujours lisibles. */
       if(![1,2].includes(raw.version))throw Error('Format invalide');
+      if(view==='all')throw Error('cet ancien fichier ne contient qu’un portefeuille. Sélectionnez celui à remplacer avant de l’importer');
       incoming={[view]:checkOps(raw.operations)};
     }
-    const what=view==='all'?'les deux portefeuilles':'« '+names[view]+' »';
+    const what=both?'les deux portefeuilles':'« '+names[view]+' »';
     if(confirm('Remplacer '+what+' ?')){
       for(const id in incoming){BOOKS[id].ops=incoming[id];savePort(id);}
-      if(view==='all'&&raw.names){for(const id in DEFAULT_NAMES)setName(id,raw.names[id]);saveNames();}
+      if(both&&raw.names){for(const id in DEFAULT_NAMES)setName(id,raw.names[id]);saveNames();}
       applyView();renderPortfolio();pe('portMsg').textContent='Import effectué.';
     }
   }catch(err){pe('portMsg').textContent='Import refusé : '+err.message}finally{e.target.value=''}
