@@ -815,6 +815,11 @@
     }
 
     .portfolio table { min-width: 720px; }
+    .port-form label[hidden] { display: none; }
+    .book-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .book-picker button { flex: 1 1 150px; min-height: 44px; }
+    .book-picker button[aria-pressed="true"] { border-color: var(--accent); background: rgba(56,189,248,.16); color: var(--accent); font-weight: 700; }
+    .book-split { display: block; font-size: 11px; color: var(--muted); }
     #portPositions { min-width: 980px; }
 
     button:disabled { opacity: .5; cursor: not-allowed; }
@@ -872,7 +877,7 @@
       <span class="dot" id="statusDot"></span>
       <span id="statusText">Connexion aux données BRVM…</span>
     </div>
-    <div class="status-pill" id="appVersion">v18</div>
+    <div class="status-pill" id="appVersion">v19</div>
   </div>
 </header>
 
@@ -888,8 +893,15 @@
 
     <div id="storageWarn" class="storage-warn" hidden></div>
 
+    <div class="book-picker" id="bookPicker" role="group" aria-label="Portefeuille affiché">
+      <button type="button" data-book="p1" aria-pressed="true">Portefeuille 1</button>
+      <button type="button" data-book="p2" aria-pressed="false">Portefeuille 2</button>
+      <button type="button" data-book="all" aria-pressed="false">Consolidé (1 + 2)</button>
+    </div>
+
     <div class="portfolio">
-      <h2>💼 Mon portefeuille</h2>
+      <h2 id="bookTitle">💼 Portefeuille 1</h2>
+      <p class="note" id="bookNote" hidden>Addition des portefeuilles 1 et 2, mise à jour automatiquement. Le CMP consolidé est la moyenne pondérée des deux ; chaque vente reste calculée sur le CMP de son propre portefeuille. Une opération ajoutée ou supprimée ici l’est dans le portefeuille concerné.</p>
       <p class="note">Données privées dans ce navigateur. Pour chaque opération : <strong>coût d’achat = quantité × prix unitaire + frais totaux</strong> et <strong>CMP = coût d’achat ÷ quantité de l’opération</strong>. Exemple : 20 titres BOAB à 9 873 FCFA + 250 FCFA de frais → coût d’achat = 20 × 9 873 + 250 = 197 710 FCFA, CMP de l’opération = 197 710 ÷ 20 = 9 885,5 FCFA. Le CMP d’une position est la somme des coûts d’achat divisée par la quantité totale détenue ; il apparaît dans l’historique, ligne par ligne. Le camembert pondère chaque position par sa valeur de marché (quantité × cours actuel), avec le poids en % à l’extérieur de chaque part. Le sélecteur « Par titre / Par secteur » permet d’afficher la répartition soit titre par titre, soit par secteur d’activité. Prix : taper le montant tel quel (« 9873 » = 9 873 FCFA) ; point ou virgule = décimales (« 145.745 » = 145,745 FCFA) ; espace = milliers. Correction d’erreur : bouton rouge « ✕ Supprimer » sur chaque ligne de l’historique.</p>
 
       <div class="kpi-grid" id="portKpis"></div>
@@ -914,6 +926,13 @@
     <div class="portfolio">
       <h3>Nouvelle opération</h3>
       <form id="portForm" class="port-form">
+        <label id="targetLabel" hidden>Enregistrer dans
+          <select id="portTarget">
+            <option value="p1">Portefeuille 1</option>
+            <option value="p2">Portefeuille 2</option>
+          </select>
+          <small class="field-echo" aria-hidden="true"></small>
+        </label>
         <label>Opération
           <select id="portType">
             <option value="buy">Achat</option>
@@ -967,7 +986,7 @@
       <h3>Historique des opérations</h3>
       <div class="table-wrap" style="margin-bottom:14px;">
         <table>
-          <thead><tr><th>Date</th><th>Type</th><th>Action</th><th class="num">Qté</th><th class="num">Prix unitaire</th><th class="num">Frais</th><th class="num">Coût d’achat<br>(qté × prix + frais)</th><th class="num">CMP<br>(coût ÷ qté)</th><th>Supprimer</th></tr></thead>
+          <thead><tr><th>Date</th><th id="histBookTh" hidden>Portefeuille</th><th>Type</th><th>Action</th><th class="num">Qté</th><th class="num">Prix unitaire</th><th class="num">Frais</th><th class="num">Coût d’achat<br>(qté × prix + frais)</th><th class="num">CMP<br>(coût ÷ qté)</th><th>Supprimer</th></tr></thead>
           <tbody id="portHistory"></tbody>
         </table>
       </div>
@@ -1223,11 +1242,15 @@
 
   /* ---------- Stockage local : détection + double clé (fiabilisation des positions) ---------- */
   const STORE_OK = (()=>{try{localStorage.setItem('__brvm_t','1');localStorage.removeItem('__brvm_t');return true}catch(e){return false}})();
-  const PORT_KEY = 'brvm_portfolio_v2';
-  const PORT_KEY_BAK = 'brvm_portfolio_v2_backup';
+  /* Le portefeuille 1 garde les clés d'origine : les opérations déjà saisies sont conservées. */
+  const BOOKS = {
+    p1: { name: 'Portefeuille 1', key: 'brvm_portfolio_v2' },
+    p2: { name: 'Portefeuille 2', key: 'brvm_portfolio2_v2' }
+  };
+  const VIEW_KEY = 'brvm_view';
 
-  function loadPortOps(){
-    for (const k of [PORT_KEY, PORT_KEY_BAK]) {
+  function loadPortOps(key){
+    for (const k of [key, key + '_backup']) {
       try {
         const raw = localStorage.getItem(k);
         if (raw) {
@@ -1238,13 +1261,17 @@
     }
     return [];
   }
-  let portOps = loadPortOps();
+  for (const id in BOOKS) BOOKS[id].ops = loadPortOps(BOOKS[id].key);
 
-  function savePort(){
+  /* Vue affichée : 'p1', 'p2' ou 'all' (consolidé). */
+  let view = 'p1';
+  try { const v = localStorage.getItem(VIEW_KEY); if (v === 'p2' || v === 'all') view = v; } catch(e) {}
+
+  function savePort(id){
     try {
-      const s = JSON.stringify(portOps);
-      localStorage.setItem(PORT_KEY, s);
-      try { localStorage.setItem(PORT_KEY_BAK, s); } catch(e) {}
+      const s = JSON.stringify(BOOKS[id].ops);
+      localStorage.setItem(BOOKS[id].key, s);
+      try { localStorage.setItem(BOOKS[id].key + '_backup', s); } catch(e) {}
       return true;
     } catch(e) {
       pe('portMsg').textContent = 'Sauvegarde impossible dans ce navigateur (stockage bloqué). Utilisez « Exporter JSON » pour conserver vos opérations.';
@@ -1628,7 +1655,7 @@ function dec(str){
    Le CMP d'une position est la somme des coûts d'achat divisée par la quantité totale
    détenue (moyenne pondérée des CMP des opérations).
    Vente partielle : valeur et coût sont réduits au prorata, le CMP reste identique. */
-function portfolioCalc(ops=portOps){
+function portfolioCalc(ops){
  const pos={},errors=[];let realized=0;
  for(const o of ops){
   if(o.type!=='buy'&&o.type!=='sell')continue;
@@ -1640,13 +1667,34 @@ function portfolioCalc(ops=portOps){
  for(const [code,p] of Object.entries(pos)){if(!p.qty)continue;const stock=allStocks.find(s=>s.code===code),price=stock?.price>0?stock.price:null,val=price===null?null:p.qty*price;rows.push({code,...p,price,val,cmp:p.cost/p.qty});if(val!==null)value+=val;cost+=p.cost;}
  return {rows,value,cost,realized,errors,missing:rows.some(r=>r.val===null)};
 }
-function renderPortfolio(){const c=portfolioCalc(),k=[['Valeur de marché',c.missing?'Partielle '+money(c.value):money(c.value)],['Coût d’achat total',money(c.cost)],['P/L latente',c.missing?'N/D':money(c.value-c.cost)],['P/L réalisée',money(c.realized)]];
+/* Consolidation : chaque portefeuille est calculé séparément (les ventes utilisent son propre CMP),
+   puis les quantités, coûts et plus-values réalisées sont additionnés. */
+function consolidatedCalc(){
+ const map=new Map();let value=0,cost=0,realized=0;const errors=[];
+ for(const [id,book] of Object.entries(BOOKS)){
+  const c=portfolioCalc(book.ops);realized+=c.realized;value+=c.value;cost+=c.cost;errors.push(...c.errors);
+  for(const r of c.rows){
+   const m=map.get(r.code)||{code:r.code,qty:0,cost:0,price:r.price,split:[]};
+   m.qty+=r.qty;m.cost+=r.cost;m.split.push({id,qty:r.qty});map.set(r.code,m);
+  }
+ }
+ const rows=[...map.values()].map(m=>({...m,val:m.price===null?null:m.qty*m.price,cmp:m.cost/m.qty}));
+ return {rows,value,cost,realized,errors,missing:rows.some(r=>r.val===null)};
+}
+function viewCalc(){return view==='all'?consolidatedCalc():portfolioCalc(BOOKS[view].ops);}
+/* Opérations affichées, chacune marquée de son portefeuille d'origine. */
+function viewOps(){
+ const ids=view==='all'?Object.keys(BOOKS):[view];
+ return ids.flatMap(id=>BOOKS[id].ops.map(o=>({...o,book:id}))).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+}
+function renderPortfolio(){const c=viewCalc(),all=view==='all',k=[['Valeur de marché',c.missing?'Partielle '+money(c.value):money(c.value)],['Coût d’achat total',money(c.cost)],['P/L latente',c.missing?'N/D':money(c.value-c.cost)],['P/L réalisée',money(c.realized)]];
  pe('portKpis').innerHTML=k.map(([a,b])=>`<div class="kpi-card"><div class="kpi-label">${a}</div><div class="kpi-value">${b}</div></div>`).join('');
- pe('portPositions').innerHTML=c.rows.map(r=>`<tr><td><span class="logo-cell">${logoHTML(r.code,24)}<strong>${r.code}</strong></span></td><td class="num">${fmt(r.qty)}</td><td class="num">${money(r.cost)}</td><td class="num"><strong style="color:var(--accent);">${money(r.cmp)}</strong></td><td class="num">${r.price===null?'N/D':money(r.price)}</td><td class="num">${r.val===null?'N/D':money(r.val)}</td><td class="num">${r.val===null?'N/D':money(r.val-r.cost)}</td><td class="num">${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join('')||'<tr><td colspan="8">Aucune position</td></tr>';
- pe('portHistory').innerHTML=[...portOps].reverse().map(o=>{
+ pe('portPositions').innerHTML=c.rows.map(r=>`<tr><td><span class="logo-cell">${logoHTML(r.code,24)}<strong>${r.code}</strong></span>${all?`<span class="book-split">${r.split.map(x=>BOOKS[x.id].name.replace('Portefeuille ','P')+' : '+fmt(x.qty)).join(', ')}</span>`:''}</td><td class="num">${fmt(r.qty)}</td><td class="num">${money(r.cost)}</td><td class="num"><strong style="color:var(--accent);">${money(r.cmp)}</strong></td><td class="num">${r.price===null?'N/D':money(r.price)}</td><td class="num">${r.val===null?'N/D':money(r.val)}</td><td class="num">${r.val===null?'N/D':money(r.val-r.cost)}</td><td class="num">${r.val===null||!c.value?'N/D':fmt(r.val/c.value*100)+' %'}</td></tr>`).join('')||'<tr><td colspan="8">Aucune position</td></tr>';
+ pe('histBookTh').hidden=!all;
+ pe('portHistory').innerHTML=viewOps().reverse().map(o=>{
    const cout=o.qty*o.price+o.fees, cmp=cout/o.qty;
-   return `<tr><td>${o.date}</td><td>${o.type==='sell'?'Vente':'Achat'}</td><td><span class="logo-cell">${logoHTML(o.code,22)}<strong>${o.code}</strong></span></td><td class="num">${fmt(o.qty)}</td><td class="num">${money(o.price)}</td><td class="num">${money(o.fees)}</td><td class="num">${money(cout)}</td><td class="num"><strong style="color:var(--accent);">${money(cmp)}</strong></td><td><button type="button" class="danger-btn" data-remove="${o.id}" aria-label="Supprimer l’opération du ${o.date} sur ${o.code}">✕ Supprimer</button></td></tr>`;
- }).join('')||'<tr><td colspan="9">Aucune opération</td></tr>';
+   return `<tr><td>${o.date}</td>${all?`<td>${BOOKS[o.book].name}</td>`:''}<td>${o.type==='sell'?'Vente':'Achat'}</td><td><span class="logo-cell">${logoHTML(o.code,22)}<strong>${o.code}</strong></span></td><td class="num">${fmt(o.qty)}</td><td class="num">${money(o.price)}</td><td class="num">${money(o.fees)}</td><td class="num">${money(cout)}</td><td class="num"><strong style="color:var(--accent);">${money(cmp)}</strong></td><td><button type="button" class="danger-btn" data-remove="${o.id}" data-from="${o.book}" aria-label="Supprimer l’opération du ${o.date} sur ${o.code}">✕ Supprimer</button></td></tr>`;
+ }).join('')||`<tr><td colspan="${all?10:9}">Aucune opération</td></tr>`;
  renderPie();
 }
 
@@ -1677,7 +1725,7 @@ function pieGroups(c){
 }
 
 function renderPie(){
-  const c=portfolioCalc();
+  const c=viewCalc();
   const groups=pieGroups(c);
   const unpriced=c.rows.filter(r=>r.val===null);
   const box=pe('pieBox'), legend=pe('pieLegend'), note=pe('pieNote');
@@ -1822,7 +1870,8 @@ pe('portForm').addEventListener('submit',e=>{
   const op={id:String(Date.now())+Math.random(),type,code,date,qty,price,fees};
 
   /* Insertion à la bonne place par date (plus de rejet si la date est antérieure). */
-  const next=[...portOps];
+  const target=view==='all'?pe('portTarget').value:view;
+  const next=[...BOOKS[target].ops];
   let i=next.length;
   while(i>0 && String(next[i-1].date)>date) i--;
   next.splice(i,0,op);
@@ -1830,20 +1879,75 @@ pe('portForm').addEventListener('submit',e=>{
   const chk=portfolioCalc(next).errors;
   if(chk.length){msg.textContent='Opération refusée : '+chk[0];return}
 
-  portOps=next;
-  if(savePort()){
+  BOOKS[target].ops=next;
+  if(savePort(target)){
     renderPortfolio();
-    msg.textContent='Opération enregistrée ✓ ('+portOps.length+' au total, sauvegarde locale)';
+    msg.textContent='Opération enregistrée dans le '+BOOKS[target].name.toLowerCase()+' ✓ ('+next.length+' au total, sauvegarde locale)';
     pe('portForm').reset();
+    pe('portTarget').value=target;
     pe('portDate').value=new Date().toLocaleDateString('en-CA');
     typeChange();clearEchoes();updateOpPreview();
     renderDivSim();
   }
 });
-pe('portHistory').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;const next=portOps.filter(o=>o.id!==b.dataset.remove);if(portfolioCalc(next).errors.length){pe('portMsg').textContent='Suppression impossible : une vente ultérieure dépend de cette opération. Supprimez d’abord la vente concernée.';return}if(confirm('Supprimer définitivement cette opération ?')){portOps=next;savePort();renderPortfolio();pe('portMsg').textContent='Opération supprimée.';}});
-function downloadPort(){const u=URL.createObjectURL(new Blob([JSON.stringify({version:2,operations:portOps},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='portefeuille-brvm.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+pe('portHistory').addEventListener('click',e=>{
+  const b=e.target.closest('[data-remove]');if(!b)return;
+  const id=b.dataset.from,next=BOOKS[id].ops.filter(o=>o.id!==b.dataset.remove);
+  if(portfolioCalc(next).errors.length){pe('portMsg').textContent='Suppression impossible : une vente ultérieure dépend de cette opération. Supprimez d’abord la vente concernée.';return}
+  if(confirm('Supprimer définitivement cette opération du '+BOOKS[id].name.toLowerCase()+' ?')){BOOKS[id].ops=next;savePort(id);renderPortfolio();pe('portMsg').textContent='Opération supprimée.';}
+});
+function downloadPort(){
+  const data=view==='all'
+    ?{version:3,portfolios:{p1:BOOKS.p1.ops,p2:BOOKS.p2.ops}}
+    :{version:2,operations:BOOKS[view].ops};
+  const name={p1:'portefeuille-1-brvm.json',p2:'portefeuille-2-brvm.json',all:'portefeuilles-consolides-brvm.json'}[view];
+  const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');
+  a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
 pe('portExport').addEventListener('click',downloadPort);pe('portImport').addEventListener('click',()=>pe('portFile').click());
-pe('portFile').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error('Fichier trop volumineux');const raw=JSON.parse(await f.text()),ops=raw.operations;if(![1,2].includes(raw.version)||!Array.isArray(ops)||ops.length>10000)throw Error('Format invalide');for(const o of ops){if(!['buy','sell'].includes(o.type)||!allStocks.some(s=>s.code===o.code)||!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||!Number.isFinite(Date.parse(o.date))||(!Number.isSafeInteger(o.qty)||o.qty<=0||!(o.price>0)||!(o.fees>=0)))throw Error('Opération invalide');}if(portfolioCalc(ops).errors.length)throw Error('Historique incohérent');if(confirm('Remplacer votre portefeuille ?')){portOps=ops;savePort();renderPortfolio();}}catch(err){pe('portMsg').textContent='Import refusé : '+err.message}finally{e.target.value=''}});
+function checkOps(ops){
+  if(!Array.isArray(ops)||ops.length>10000)throw Error('Format invalide');
+  for(const o of ops){if(!['buy','sell'].includes(o.type)||!allStocks.some(s=>s.code===o.code)||!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||!Number.isFinite(Date.parse(o.date))||(!Number.isSafeInteger(o.qty)||o.qty<=0||!(o.price>0)||!(o.fees>=0)))throw Error('Opération invalide');}
+  if(portfolioCalc(ops).errors.length)throw Error('Historique incohérent');
+  return ops.map(o=>({...o,id:/^[\d.]+$/.test(o.id)?String(o.id):String(Date.now())+Math.random()}));
+}
+pe('portFile').addEventListener('change',async e=>{
+  try{
+    const f=e.target.files[0];if(!f)return;
+    if(f.size>2000000)throw Error('Fichier trop volumineux');
+    const raw=JSON.parse(await f.text());
+    let incoming;
+    if(view==='all'){
+      if(raw.version!==3)throw Error('ce fichier ne contient qu’un portefeuille. Sélectionnez le portefeuille 1 ou 2 avant de l’importer');
+      incoming={p1:checkOps(raw.portfolios?.p1),p2:checkOps(raw.portfolios?.p2)};
+    }else{
+      if(raw.version===3)throw Error('ce fichier contient les deux portefeuilles. Sélectionnez « Consolidé » avant de l’importer');
+      if(![1,2].includes(raw.version))throw Error('Format invalide');
+      incoming={[view]:checkOps(raw.operations)};
+    }
+    const what=view==='all'?'les portefeuilles 1 et 2':'le '+BOOKS[view].name.toLowerCase();
+    if(confirm('Remplacer '+what+' ?')){
+      for(const id in incoming){BOOKS[id].ops=incoming[id];savePort(id);}
+      renderPortfolio();pe('portMsg').textContent='Import effectué.';
+    }
+  }catch(err){pe('portMsg').textContent='Import refusé : '+err.message}finally{e.target.value=''}
+});
+
+/* Sélecteur de portefeuille */
+function applyView(){
+  pe('bookPicker').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.book===view)));
+  pe('bookTitle').textContent='💼 '+(view==='all'?'Portefeuille consolidé':BOOKS[view].name);
+  pe('bookNote').hidden=view!=='all';
+  pe('targetLabel').hidden=view!=='all';
+  pe('portMsg').textContent='';
+}
+pe('bookPicker').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-book]');if(!b||b.dataset.book===view)return;
+  view=b.dataset.book;
+  try{localStorage.setItem(VIEW_KEY,view)}catch(err){}
+  applyView();renderPortfolio();
+});
+applyView();
 
 /* ═════════ SIMULATEUR DE DIVIDENDES ═════════
    Projection : dividende par action = cours actuel × rendement courant, supposés constants.
