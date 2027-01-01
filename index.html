@@ -725,7 +725,7 @@
 
     .note { font-size: 12px; color: var(--muted); margin: 10px 0; }
 
-    .chart-tools, .port-form {
+    .chart-tools {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -733,22 +733,61 @@
       margin: 12px 0;
     }
 
-    .port-form label {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--muted);
-      min-width: 135px;
-      flex: 1;
+    /* « Nouvelle opération » : chaque bloc = intitulé (15 px) + champ (42 px) + ligne d'écho (15 px).
+       Tous les blocs ont la même hauteur, donc les cases de saisie restent alignées sur une
+       seule ligne, même celles qui ont une ligne d'écho sous le champ. */
+    .port-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      align-items: start;
+      margin: 12px 0;
     }
 
-    .port-form label input, .port-form label select { width: 100%; }
+    .port-form label {
+      display: grid;
+      grid-template-rows: 15px 42px 15px;
+      row-gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 0;
+      align-items: stretch;
+      line-height: 15px;
+    }
+
+    .port-form label > input,
+    .port-form label > select,
+    .port-form label > .combo,
+    .port-form label > .combo input {
+      width: 100%;
+      height: 42px;
+      min-height: 42px;
+    }
+
+    .port-form label > span {
+      line-height: 15px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      height: 42px;
+    }
+
+    .port-form .field-echo {
+      min-height: 0;
+      height: 15px;
+      line-height: 15px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
 
     .port-form button[type="submit"] {
+      align-self: start;
+      margin-top: 20px;
       background: linear-gradient(180deg, #0ea5e9, #0284c7);
       border-color: var(--accent);
       color: #04121f;
+      height: 42px;
       min-height: 42px;
     }
 
@@ -810,6 +849,7 @@
       <span class="dot" id="statusDot"></span>
       <span id="statusText">Connexion aux données BRVM…</span>
     </div>
+    <div class="status-pill" id="appVersion">v17</div>
   </div>
 </header>
 
@@ -852,12 +892,28 @@
             <option value="buy">Achat</option>
             <option value="sell">Vente</option>
           </select>
+          <small class="field-echo" aria-hidden="true"></small>
         </label>
-        <label>Action<select id="portCode" required></select></label>
-        <label>Date<input id="portDate" type="date" required></label>
-        <label id="qtyLabel">Quantité<input id="portQty" type="number" min="1" step="1" value="1" required></label>
-        <label id="priceLabel">Prix unitaire FCFA<input id="portPrice" type="text" inputmode="decimal" placeholder="ex : 9873 ou 145.745" required><small class="field-echo" id="priceEcho"></small></label>
-        <label id="feesLabel">Frais totaux FCFA<input id="portFees" type="text" inputmode="decimal" value="0" required><small class="field-echo" id="feesEcho"></small></label>
+        <label>Action
+          <select id="portCode" required></select>
+          <small class="field-echo" aria-hidden="true"></small>
+        </label>
+        <label>Date
+          <input id="portDate" type="date" required />
+          <small class="field-echo" aria-hidden="true"></small>
+        </label>
+        <label id="qtyLabel">Quantité
+          <input id="portQty" type="number" min="1" step="1" value="1" required />
+          <small class="field-echo" aria-hidden="true"></small>
+        </label>
+        <label id="priceLabel">Prix unitaire FCFA
+          <input id="portPrice" type="text" inputmode="decimal" placeholder="ex : 9873 ou 145.745" required />
+          <small class="field-echo" id="priceEcho"></small>
+        </label>
+        <label id="feesLabel">Frais totaux FCFA
+          <input id="portFees" type="text" inputmode="decimal" value="0" required />
+          <small class="field-echo" id="feesEcho"></small>
+        </label>
         <button type="submit">Enregistrer</button>
       </form>
       <div id="opPreview" class="op-preview" hidden></div>
@@ -1045,13 +1101,16 @@
           <input id="divAmount" type="text" inputmode="decimal" value="500000" />
           <small class="field-echo" id="divAmountEcho"></small>
         </label>
-        <label>Durée (années)<input id="divYears" type="number" min="1" max="30" step="1" value="5" /><small class="field-echo" aria-hidden="true"></small></label>
-        <label style="justify-content:flex-end;">
-          <span>&nbsp;</span>
-          <span style="display:flex;align-items:center;gap:9px;min-height:42px;">
+        <label>Durée (années)
+          <input id="divYears" type="number" min="1" max="30" step="1" value="5" />
+          <small class="field-echo" aria-hidden="true"></small>
+        </label>
+        <label>Réinvestir
+          <span style="display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);">
             <input type="checkbox" id="divReinvest" checked />
             <span style="font-size:12.5px;color:var(--text);">Réinvestir les dividendes</span>
           </span>
+          <small class="field-echo" aria-hidden="true"></small>
         </label>
       </div>
       <p id="divMsg" class="note" role="status"></p>
@@ -1613,7 +1672,8 @@ function renderPie(){
     const lx=cx+LR*cs, ly=cy+LR*sn;
     const anchor=cs>0.12?'start':(cs<-0.12?'end':'middle');
     const dy=sn<-0.6?-4:(sn>0.6?11:4);
-    svg+=`<text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anchor}" fill="${col}" font-size="10" font-weight="700">${p.code} ${(p.val/total*100).toFixed(1).replace('.',',')} %</text>`;    start=end;
+    svg+=`<text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anchor}" fill="${col}" font-size="10" font-weight="700">${p.code} ${(p.val/total*100).toFixed(1).replace('.',',')} %</text>`;
+    start=end;
   });
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition du portefeuille">
     ${svg}
@@ -1815,7 +1875,7 @@ function renderDivSim(){
   const years=Math.min(30,Math.max(1,Math.floor(Number(pe('divYears').value)||5)));
   const reinvest=pe('divReinvest').checked;
 
-  if(!stock||!(amount>0)||!(stock.price>0)){
+if(!stock||!(amount>0)||!(stock.price>0)){
     msg.textContent='Choisissez un titre et un montant d’investissement.';
     kpis.innerHTML='';rows.innerHTML='<tr><td colspan="5">—</td></tr>';chart.innerHTML='';
     return;
