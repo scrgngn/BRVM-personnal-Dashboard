@@ -1023,6 +1023,9 @@
     .chart-box svg { display: block; touch-action: pan-y; }
     .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 20px; }
     .chart-legend i { display: inline-block; width: 18px; height: 5px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+    th.act, td.act { width: 1%; padding-left: 4px !important; padding-right: 4px !important; text-align: center; }
+    button.icon-btn { min-width: 36px; min-height: 36px; padding: 0; font-size: 15px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   </style>
 </head>
 <body>
@@ -1125,7 +1128,8 @@
           <input id="portFees" type="text" inputmode="decimal" value="0" required />
           <small class="field-echo" id="feesEcho"></small>
         </label>
-        <button type="submit">Enregistrer</button>
+        <button type="submit" id="portSubmit">Enregistrer</button>
+        <button type="button" id="portCancel" hidden>Annuler la modification</button>
       </form>
       <div id="opPreview" class="op-preview" hidden></div>
       <p id="portMsg" class="note" role="status"></p>
@@ -1152,7 +1156,7 @@
       <h3>Historique des opérations</h3>
       <div class="table-wrap" style="margin-bottom:14px;">
         <table>
-          <thead><tr><th>Date</th><th id="histBookTh" hidden>Portefeuille</th><th>Type</th><th>Action</th><th class="num">Qté</th><th class="num">Prix unitaire</th><th class="num">Frais</th><th class="num">Coût d’achat<br>(qté × prix + frais)</th><th class="num">CMP<br>(coût ÷ qté)</th><th>Supprimer</th></tr></thead>
+          <thead><tr><th>Date</th><th id="histBookTh" hidden>Portefeuille</th><th>Type</th><th>Action</th><th class="num">Qté</th><th class="num">Prix unitaire</th><th class="num">Frais</th><th class="num">Coût d’achat<br>(qté × prix + frais)</th><th class="num">CMP<br>(coût ÷ qté)</th><th class="act" title="Modifier"><span class="sr">Modifier</span></th><th class="act" title="Supprimer"><span class="sr">Supprimer</span></th></tr></thead>
           <tbody id="portHistory"></tbody>
         </table>
       </div>
@@ -1867,8 +1871,8 @@ function renderPortfolio(){const c=viewCalc(),all=view==='all',divs=c.rows.map(a
  pe('histBookTh').hidden=!all;
  pe('portHistory').innerHTML=viewOps().reverse().map(o=>{
    const cout=o.qty*o.price+o.fees, cmp=cout/o.qty;
-   return `<tr><td>${o.date}</td>${all?`<td>${esc(names[o.book])}</td>`:''}<td>${o.type==='sell'?'Vente':'Achat'}</td><td><span class="logo-cell">${logoHTML(o.code,22)}<strong>${o.code}</strong></span></td><td class="num">${fmt(o.qty)}</td><td class="num">${money(o.price)}</td><td class="num">${money(o.fees)}</td><td class="num">${money(cout)}</td><td class="num"><strong style="color:var(--accent);">${money(cmp)}</strong></td><td><button type="button" class="danger-btn" data-remove="${o.id}" data-from="${o.book}" aria-label="Supprimer l’opération du ${o.date} sur ${o.code}">✕ Supprimer</button></td></tr>`;
- }).join('')||`<tr><td colspan="${all?10:9}">Aucune opération</td></tr>`;
+   return `<tr><td>${o.date}</td>${all?`<td>${esc(names[o.book])}</td>`:''}<td>${o.type==='sell'?'Vente':'Achat'}</td><td><span class="logo-cell">${logoHTML(o.code,22)}<strong>${o.code}</strong></span></td><td class="num">${fmt(o.qty)}</td><td class="num">${money(o.price)}</td><td class="num">${money(o.fees)}</td><td class="num">${money(cout)}</td><td class="num"><strong style="color:var(--accent);">${money(cmp)}</strong></td><td class="act"><button type="button" class="icon-btn" data-edit="${o.id}" data-from="${o.book}" title="Modifier" aria-label="Modifier l’opération du ${o.date} sur ${o.code}">✏️</button></td><td class="act"><button type="button" class="icon-btn danger-btn" data-remove="${o.id}" data-from="${o.book}" title="Supprimer" aria-label="Supprimer l’opération du ${o.date} sur ${o.code}">🗑️</button></td></tr>`;
+ }).join('')||`<tr><td colspan="${all?11:10}">Aucune opération</td></tr>`;
  renderPie();
 }
 
@@ -2007,6 +2011,7 @@ function clearEchoes(){for(const id of ['priceEcho','feesEcho']){pe(id).textCont
    CMP = coût d'achat ÷ quantité (de l'opération) */
 function updateOpPreview(){
   const box=pe('opPreview');if(!box)return;
+  if(editing){box.hidden=true;return;}
   const type=pe('portType').value;
   const qty=Number(pe('portQty').value);
   const price=dec(pe('portPrice').value),fees=dec(pe('portFees').value);
@@ -2041,22 +2046,30 @@ pe('portForm').addEventListener('submit',e=>{
   if(!allStocks.some(s=>s.code===code)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))){msg.textContent='Titre ou date invalide';return}
   if(!Number.isSafeInteger(qty)||qty<=0||!(price>0)||!(fees>=0)){msg.textContent='Montants invalides';return}
 
-  const op={id:String(Date.now())+Math.random(),type,code,date,qty,price,fees};
+  const op={id:editing?editing.id:String(Date.now())+Math.random(),type,code,date,qty,price,fees};
 
   /* Insertion à la bonne place par date (plus de rejet si la date est antérieure). */
-  const target=view==='all'?pe('portTarget').value:view;
-  const next=[...BOOKS[target].ops];
+  const target=view==='all'?pe('portTarget').value:(editing?editing.book:view);
+  /* En modification, l'ancienne ligne est retirée avant d'insérer la nouvelle. */
+  const old=editing?BOOKS[editing.book].ops.findIndex(o=>o.id===editing.id):-1;
+  if(editing&&old<0){stopEdit();msg.textContent='Cette opération n’existe plus.';return}
+  const source=editing?BOOKS[editing.book].ops.filter(o=>o.id!==editing.id):null;
+  const next=editing&&editing.book===target?[...source]:[...BOOKS[target].ops];
   let i=next.length;
   while(i>0 && String(next[i-1].date)>date) i--;
+  if(editing&&editing.book===target&&BOOKS[target].ops[old].date===date) i=old;
   next.splice(i,0,op);
 
-  const chk=portfolioCalc(next).errors;
+  const moved=editing&&editing.book!==target;
+  const chk=portfolioCalc(next).errors.concat(moved?portfolioCalc(source).errors:[]);
   if(chk.length){msg.textContent='Opération refusée : '+chk[0];return}
 
   BOOKS[target].ops=next;
+  if(moved){BOOKS[editing.book].ops=source;savePort(editing.book);}
   if(savePort(target)){
+    const edited=!!editing;stopEdit();
     renderPortfolio();
-    msg.textContent='Opération enregistrée dans « '+names[target]+' » ✓ ('+next.length+' au total, sauvegarde locale)';
+    msg.textContent=(edited?'Opération modifiée dans « ':'Opération enregistrée dans « ')+names[target]+' » ✓ ('+next.length+' au total, sauvegarde locale)';
     pe('portForm').reset();
     pe('portTarget').value=target;
     pe('portDate').value=new Date().toLocaleDateString('en-CA');
@@ -2064,11 +2077,31 @@ pe('portForm').addEventListener('submit',e=>{
     renderDivSim();
   }
 });
+let editing=null;
+function stopEdit(){
+  editing=null;pe('portSubmit').textContent='Enregistrer';pe('portCancel').hidden=true;
+}
+pe('portCancel').addEventListener('click',()=>{
+  stopEdit();pe('portForm').reset();pe('portDate').value=new Date().toLocaleDateString('en-CA');
+  typeChange();clearEchoes();updateOpPreview();pe('portMsg').textContent='Modification annulée.';
+});
 pe('portHistory').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]');
+  if(ed){
+    const o=BOOKS[ed.dataset.from].ops.find(x=>x.id===ed.dataset.edit);if(!o)return;
+    editing={id:o.id,book:ed.dataset.from};
+    pe('portTarget').value=editing.book;pe('portType').value=o.type;pe('portCode').value=o.code;pe('portDate').value=o.date;
+    pe('portQty').value=o.qty;pe('portPrice').value=o.price;pe('portFees').value=o.fees;
+    typeChange();clearEchoes();pe('opPreview').hidden=true;
+    pe('portSubmit').textContent='Enregistrer la modification';pe('portCancel').hidden=false;
+    pe('portMsg').textContent='Modification de l’opération du '+o.date+' sur '+o.code+'.';
+    pe('portForm').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
   const b=e.target.closest('[data-remove]');if(!b)return;
   const id=b.dataset.from,next=BOOKS[id].ops.filter(o=>o.id!==b.dataset.remove);
   if(portfolioCalc(next).errors.length){pe('portMsg').textContent='Suppression impossible : une vente ultérieure dépend de cette opération. Supprimez d’abord la vente concernée.';return}
-  if(confirm('Supprimer définitivement cette opération de « '+names[id]+' » ?')){BOOKS[id].ops=next;savePort(id);renderPortfolio();pe('portMsg').textContent='Opération supprimée.';}
+  if(confirm('Supprimer définitivement cette opération de « '+names[id]+' » ?')){if(editing&&editing.id===b.dataset.remove)stopEdit();BOOKS[id].ops=next;savePort(id);renderPortfolio();pe('portMsg').textContent='Opération supprimée.';}
 });
 function downloadPort(){
   /* Un seul fichier pour les deux portefeuilles, quelle que soit la vue affichée. */
