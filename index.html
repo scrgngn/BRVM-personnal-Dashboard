@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#bfe8df" />
-  <meta name="color-scheme" content="light" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="description" content="Tableau de bord interactif des actions cotées à la BRVM : portefeuille avec répartition graphique, simulateur de dividendes, cours, RSI 14, PER, rendement et score d'aide à la décision." />
   <title>BRVM — Portefeuille, Marché &amp; Dividendes</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <script>try{if(localStorage.getItem('brvm_theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
   <style>
     :root {
       --bg: #fbf9fd;
@@ -33,6 +34,69 @@
       --radius: 14px;
       --shadow: 0 10px 30px -18px rgba(23,60,56,0.25);
       --nav-h: 62px;
+      color-scheme: light;
+      --s-cours: #7657e0;
+      --s-mm20: #d9962b;
+      --s-mm50: #138a63;
+      --c0: rgba(255,255,255,0.82);
+      --c1: #b8e6dc;
+      --c2: #d6ccf5;
+      --c3: #17403b;
+      --c4: rgba(15,118,110,.9);
+      --c5: rgba(255,255,255,0.85);
+      --c6: rgba(21,128,61,.55);
+      --c7: rgba(21,128,61,0);
+      --c8: rgba(255,255,255,0.92);
+      --c9: #ffffff;
+      --c10: #f4f9f8;
+      --c11: #bfe8df;
+      --c12: #a6ddd2;
+      --c13: #8fd0c3;
+      --c14: #17403b;
+      --c15: rgba(15,118,110,1);
+      --c16: rgba(255,255,255,0.92);
+      --c17: rgba(255,255,255,0.92);
+      --c18: rgba(244,249,248,0.75);
+      --c19: #ffffff;
+      --c20: #eaf4f2;
+      --c21: rgba(15,118,110,.1);
+      --c22: rgba(15,118,110,.07);
+      --c23: #f7faf9;
+      --c24: #7a8b8c;
+      --c25: rgba(15,118,110,.18);
+      --c26: #ffffff;
+      --c27: #fff0f2;
+      --c28: #ffe4e8;
+      --c29: rgba(198,47,69,0.45);
+      --c30: #ffe4e8;
+      --c31: #ffd6dc;
+      --c32: rgba(198,47,69,.8);
+      --c33: rgba(15,118,110,0.07);
+      --c34: rgba(15,118,110,0.35);
+      --c35: #ffffff;
+      --c36: rgba(23,60,56,0.28);
+      --c37: rgba(15,118,110,.12);
+      --c38: #b9cbc9;
+      --c39: #b9cbc9;
+      --c40: rgba(60,100,98,0.12);
+      --c41: #e8f2f0;
+      --c42: rgba(60,100,98,0.025);
+      --c43: rgba(15,118,110,0.09);
+      --c44: rgba(21,128,61,.75);
+      --c45: rgba(198,47,69,.75);
+      --c46: rgba(60,100,98,0.14);
+      --c47: #9aabac;
+      --c48: #a86400;
+      --c49: rgba(217,140,0,.55);
+      --c50: rgba(255,255,255,0.96);
+      --c51: rgba(255,255,255,0.96);
+      --c52: rgba(23,60,56,0.28);
+      --c53: rgba(15,118,110,.08);
+      --c54: #f4f9f8;
+      --c55: rgba(60,100,98,0.16);
+      --c56: rgba(21,128,61,.07);
+      --c57: rgba(217,140,0,.12);
+      --c58: rgba(217,140,0,.45);
     }
 
     * {
@@ -58,7 +122,7 @@
 
     /* ---------- En-tête ---------- */
     header {
-      background: rgba(255,255,255,0.82);
+      background: var(--c0);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -81,14 +145,14 @@
     .brand { display: flex; align-items: center; gap: 11px; }
 
     .brand-badge {
-      background: linear-gradient(135deg, #b8e6dc, #d6ccf5);
-      color: #17403b;
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      color: var(--c3);
       font-weight: 800;
       font-size: 13px;
       padding: 6px 10px;
       border-radius: 10px;
       letter-spacing: 0.6px;
-      box-shadow: 0 6px 18px -8px rgba(15,118,110,.9);
+      box-shadow: 0 6px 18px -8px var(--c4);
     }
 
     h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
@@ -97,7 +161,7 @@
       font-size: 12px;
       padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.85);
+      background: var(--c5);
       border: 1px solid var(--border);
       color: var(--muted);
       display: flex;
@@ -111,9 +175,9 @@
     .dot.live { background: var(--green); animation: pulse 2.4s ease-out infinite; }
 
     @keyframes pulse {
-      0%   { box-shadow: 0 0 0 0 rgba(21,128,61,.55); }
-      70%  { box-shadow: 0 0 0 7px rgba(21,128,61,0); }
-      100% { box-shadow: 0 0 0 0 rgba(21,128,61,0); }
+      0%   { box-shadow: 0 0 0 0 var(--c6); }
+      70%  { box-shadow: 0 0 0 7px var(--c7); }
+      100% { box-shadow: 0 0 0 0 var(--c7); }
     }
 
     .container { max-width: 1240px; margin: 0 auto; padding: 18px 16px 0; }
@@ -127,7 +191,7 @@
       justify-content: center;
       gap: 8px;
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-      background: rgba(255,255,255,0.92);
+      background: var(--c8);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
@@ -143,7 +207,7 @@
       min-height: 48px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: linear-gradient(180deg, #ffffff, #f4f9f8);
+      background: linear-gradient(180deg, var(--c9), var(--c10));
       color: var(--muted);
       font-size: 13px;
       font-weight: 700;
@@ -155,10 +219,10 @@
     .nav-btn .nav-ico { font-size: 17px; line-height: 1; }
 
     .nav-btn.active {
-      background: linear-gradient(180deg, #bfe8df, #a6ddd2);
-      border-color: #8fd0c3;
-      color: #17403b;
-      box-shadow: 0 8px 24px -12px rgba(15,118,110,1);
+      background: linear-gradient(180deg, var(--c11), var(--c12));
+      border-color: var(--c13);
+      color: var(--c14);
+      box-shadow: 0 8px 24px -12px var(--c15);
     }
 
     /* ---------- Pages ---------- */
@@ -175,7 +239,7 @@
     }
 
     .kpi-card {
-      background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.92));
+      background: linear-gradient(180deg, var(--c16), var(--c17));
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 13px 15px;
@@ -212,7 +276,7 @@
 
     /* ---------- Panneaux ---------- */
     .panel {
-      background: rgba(244,249,248,0.75);
+      background: var(--c18);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 15px;
@@ -261,7 +325,7 @@
       overflow: hidden;
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: linear-gradient(90deg, #ffffff, #eaf4f2, #ffffff);
+      background: linear-gradient(90deg, var(--c19), var(--c20), var(--c19));
       margin-bottom: 16px;
       padding: 9px 0;
       position: relative;
@@ -290,7 +354,7 @@
       padding: 2px 4px;
       border-radius: 8px;
     }
-    .ticker-item:hover { background: rgba(15,118,110,.1); }
+    .ticker-item:hover { background: var(--c21); }
     .ticker-item strong { font-weight: 750; letter-spacing: .02em; }
     .ticker-item .tk-price { color: var(--muted); }
     .ticker-item .tk-up { color: var(--green); font-weight: 700; }
@@ -303,7 +367,7 @@
       align-items: center;
       justify-content: center;
       min-height: 320px;
-      background: radial-gradient(500px 200px at 50% 0%, rgba(15,118,110,.07), transparent 70%), #f7faf9;
+      background: radial-gradient(500px 200px at 50% 0%, var(--c22), transparent 70%), var(--c23);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
@@ -325,7 +389,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: #ffffff;
+      background: var(--c19);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 12px;
@@ -352,19 +416,19 @@
       padding: 6px 10px;
       font-size: 12px;
       border-radius: 9px;
-      background: #ffffff;
+      background: var(--c19);
       color: var(--muted);
       font-weight: 700;
     }
     .seg-btns button.active {
-      background: linear-gradient(180deg, #bfe8df, #a6ddd2);
-      border-color: #8fd0c3;
-      color: #17403b;
+      background: linear-gradient(180deg, var(--c11), var(--c12));
+      border-color: var(--c13);
+      color: var(--c14);
     }
 
     /* ---------- Contrôles ---------- */
     .controls {
-      background: rgba(255,255,255,0.92);
+      background: var(--c17);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 12px;
@@ -392,12 +456,12 @@
       min-height: 42px;
     }
 
-    input::placeholder { color: #7a8b8c; }
+    input::placeholder { color: var(--c24); }
     input[type="checkbox"] { accent-color: var(--accent); width: 20px; height: 20px; min-height: 0; }
 
     input:focus, select:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(15,118,110,.18);
+      box-shadow: 0 0 0 3px var(--c25);
     }
 
     select { cursor: pointer; }
@@ -405,7 +469,7 @@
     button {
       cursor: pointer;
       font-weight: 650;
-      background: linear-gradient(180deg, #ffffff, #ffffff);
+      background: linear-gradient(180deg, var(--c26), var(--c9));
     }
 
     button:hover { border-color: var(--accent); }
@@ -417,15 +481,15 @@
     }
 
     button.active {
-      background: linear-gradient(180deg, #bfe8df, #a6ddd2);
-      border-color: #8fd0c3;
-      color: #17403b;
-      box-shadow: 0 8px 20px -12px rgba(15,118,110,1);
+      background: linear-gradient(180deg, var(--c11), var(--c12));
+      border-color: var(--c13);
+      color: var(--c14);
+      box-shadow: 0 8px 20px -12px var(--c15);
     }
 
     button.danger-btn {
-      background: linear-gradient(180deg, #fff0f2, #ffe4e8);
-      border-color: rgba(198,47,69,0.45);
+      background: linear-gradient(180deg, var(--c27), var(--c28));
+      border-color: var(--c29);
       color: var(--red);
       font-weight: 700;
       min-height: 34px;
@@ -434,13 +498,13 @@
     }
 
     button.danger-btn:hover {
-      background: linear-gradient(180deg, #ffe4e8, #ffd6dc);
+      background: linear-gradient(180deg, var(--c30), var(--c31));
       border-color: var(--red);
-      box-shadow: 0 6px 16px -10px rgba(198,47,69,.8);
+      box-shadow: 0 6px 16px -10px var(--c32);
     }
 
     .chip-btn {
-      background: #ffffff;
+      background: var(--c19);
       border: 1px solid var(--border);
       border-radius: 999px;
       min-height: 38px;
@@ -464,8 +528,8 @@
 
     /* ---------- Aperçu en direct de l'opération (coût d'achat, CMP) ---------- */
     .op-preview {
-      background: rgba(15,118,110,0.07);
-      border: 1px solid rgba(15,118,110,0.35);
+      background: var(--c33);
+      border: 1px solid var(--c34);
       border-radius: 10px;
       padding: 10px 13px;
       font-size: 13px;
@@ -490,10 +554,10 @@
       left: 0; right: 0;
       max-height: 310px;
       overflow-y: auto;
-      background: #ffffff;
+      background: var(--c35);
       border: 1px solid var(--border-strong);
       border-radius: 12px;
-      box-shadow: 0 24px 50px -20px rgba(23,60,56,0.28);
+      box-shadow: 0 24px 50px -20px var(--c36);
       padding: 4px;
       -webkit-overflow-scrolling: touch;
     }
@@ -512,7 +576,7 @@
       min-height: 44px;
       font-size: 12.5px;
     }
-    .combo-item:hover, .combo-item.sel { background: rgba(15,118,110,.12); border-color: var(--border); }
+    .combo-item:hover, .combo-item.sel { background: var(--c37); border-color: var(--border); }
     .combo-item .ci-code { font-weight: 750; min-width: 52px; }
     .combo-item .ci-name { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .combo-item .ci-y { color: var(--green); font-weight: 750; white-space: nowrap; }
@@ -520,19 +584,19 @@
 
     /* ---------- Tableaux ---------- */
     .table-wrap {
-      background: rgba(255,255,255,0.92);
+      background: var(--c17);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow-x: auto;
       box-shadow: var(--shadow);
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
-      scrollbar-color: #b9cbc9 transparent;
+      scrollbar-color: var(--c38) transparent;
       margin-bottom: 16px;
     }
 
     .table-wrap::-webkit-scrollbar { height: 8px; }
-    .table-wrap::-webkit-scrollbar-thumb { background: #b9cbc9; border-radius: 8px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: var(--c39); border-radius: 8px; }
 
     table {
       width: 100%;
@@ -544,7 +608,7 @@
     th, td {
       padding: 12px 13px;
       text-align: left;
-      border-bottom: 1px solid rgba(60,100,98,0.12);
+      border-bottom: 1px solid var(--c40);
       font-size: 13px;
       vertical-align: middle;
     }
@@ -553,7 +617,7 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      background: #e8f2f0;
+      background: var(--c41);
       color: var(--muted);
       font-weight: 650;
       font-size: 11px;
@@ -563,13 +627,13 @@
       border-bottom: 1px solid var(--border-strong);
     }
 
-    tbody tr:nth-child(even) { background: rgba(60,100,98,0.025); }
+    tbody tr:nth-child(even) { background: var(--c42); }
 
     tr.stock-row { cursor: pointer; transition: background .14s ease; }
-    tr.stock-row:hover { background: rgba(15,118,110,0.09); }
+    tr.stock-row:hover { background: var(--c43); }
 
-    tr.stock-row.up { box-shadow: inset 3px 0 0 0 rgba(21,128,61,.75); }
-    tr.stock-row.down { box-shadow: inset 3px 0 0 0 rgba(198,47,69,.75); }
+    tr.stock-row.up { box-shadow: inset 3px 0 0 0 var(--c44); }
+    tr.stock-row.down { box-shadow: inset 3px 0 0 0 var(--c45); }
 
     tbody tr:last-child td { border-bottom: none; }
 
@@ -586,7 +650,7 @@
 
     .pos { color: var(--green); background: var(--green-bg); }
     .neg { color: var(--red); background: var(--red-bg); }
-    .neu { color: var(--muted); background: rgba(60,100,98,0.14); }
+    .neu { color: var(--muted); background: var(--c46); }
     .warn { color: var(--amber); background: var(--amber-bg); }
 
     .fav-btn {
@@ -594,13 +658,13 @@
       border: none;
       font-size: 17px;
       padding: 2px 6px;
-      color: #9aabac;
+      color: var(--c47);
       min-height: 0;
       transition: color .15s ease, transform .15s ease;
     }
 
-    .fav-btn:hover { color: #a86400; transform: scale(1.15); }
-    .fav-btn.starred { color: #a86400; text-shadow: 0 0 12px rgba(217,140,0,.55); }
+    .fav-btn:hover { color: var(--c48); transform: scale(1.15); }
+    .fav-btn.starred { color: var(--c48); text-shadow: 0 0 12px var(--c49); }
 
     .score-bar { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 
@@ -614,12 +678,12 @@
     /* ---------- Fiche détaillée ---------- */
     .detail-view {
       display: none;
-      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.96));
+      background: linear-gradient(180deg, var(--c50), var(--c51));
       border: 1px solid var(--border-strong);
       border-radius: 18px;
       padding: 20px;
       margin-bottom: 18px;
-      box-shadow: 0 24px 60px -30px rgba(23,60,56,0.28);
+      box-shadow: 0 24px 60px -30px var(--c52);
       scroll-margin-top: 96px;
     }
 
@@ -652,7 +716,7 @@
     }
 
     .panel-inner {
-      background: rgba(244,249,248,0.75);
+      background: var(--c18);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 15px;
@@ -670,7 +734,7 @@
     .chart-box {
       width: 100%;
       height: 280px;
-      background: radial-gradient(600px 220px at 50% 0%, rgba(15,118,110,.08), transparent 70%), #f7faf9;
+      background: radial-gradient(600px 220px at 50% 0%, var(--c53), transparent 70%), var(--c23);
       border-radius: 12px;
       padding: 6px;
       border: 1px solid var(--border);
@@ -680,7 +744,7 @@
     .metric-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 
     .metric-item {
-      background: linear-gradient(180deg, #f4f9f8, #ffffff);
+      background: linear-gradient(180deg, var(--c54), var(--c19));
       padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -702,10 +766,10 @@
 
     .sim-row { display: flex; gap: 8px; margin-bottom: 12px; }
 
-    .sim-row input { flex: 1; background: #f7faf9; font-size: 15px; font-weight: 650; }
+    .sim-row input { flex: 1; background: var(--c23); font-size: 15px; font-weight: 650; }
 
     .sim-result {
-      background: #f7faf9;
+      background: var(--c23);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
@@ -718,7 +782,7 @@
       gap: 10px;
       margin-bottom: 8px;
       padding-bottom: 8px;
-      border-bottom: 1px dashed rgba(60,100,98,0.16);
+      border-bottom: 1px dashed var(--c55);
     }
 
     .sim-result p:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
@@ -726,7 +790,7 @@
     .div-chart {
       width: 100%;
       height: 220px;
-      background: radial-gradient(600px 220px at 50% 0%, rgba(21,128,61,.07), transparent 70%), #f7faf9;
+      background: radial-gradient(600px 220px at 50% 0%, var(--c56), transparent 70%), var(--c23);
       border-radius: 12px;
       padding: 6px;
       border: 1px solid var(--border);
@@ -736,7 +800,7 @@
 
     /* ---------- Portefeuille / blocs ---------- */
     .portfolio {
-      background: rgba(255,255,255,0.92);
+      background: var(--c17);
       border: 1px solid var(--border);
       padding: 18px;
       border-radius: 18px;
@@ -807,9 +871,9 @@
     .port-form button[type="submit"] {
       align-self: start;
       margin-top: 20px;
-      background: linear-gradient(180deg, #bfe8df, #a6ddd2);
-      border-color: #8fd0c3;
-      color: #17403b;
+      background: linear-gradient(180deg, var(--c11), var(--c12));
+      border-color: var(--c13);
+      color: var(--c14);
       height: 42px;
       min-height: 42px;
     }
@@ -827,8 +891,8 @@
     button:disabled { opacity: .5; cursor: not-allowed; }
 
     .storage-warn {
-      background: rgba(217,140,0,.12);
-      border: 1px solid rgba(217,140,0,.45);
+      background: var(--c57);
+      border: 1px solid var(--c58);
       color: var(--amber);
       border-radius: 12px;
       padding: 12px 14px;
@@ -863,6 +927,100 @@
       html { scroll-behavior: auto; }
       .ticker-track { animation: none !important; }
     }
+  
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --s-cours: #a78bfa;
+      --s-mm20: #fbbf24;
+      --s-mm50: #34d399;
+      --bg: #070c16;
+      --bg-grad: radial-gradient(1200px 600px at 15% -10%, rgba(56,189,248,.16), transparent 60%), radial-gradient(900px 500px at 110% 0%, rgba(168,85,247,.12), transparent 55%);
+      --surface: #0e1626;
+      --surface-2: #151f33;
+      --surface-3: #0a1120;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --violet: #c084fc;
+      --shadow: 0 10px 30px -18px rgba(0, 0, 0, .9);
+      --c0: rgba(7, 12, 22, 0.82);
+      --c1: #38bdf8;
+      --c2: #6366f1;
+      --c3: #06101f;
+      --c4: rgba(56, 189, 248, .9);
+      --c5: rgba(21, 31, 51, 0.85);
+      --c6: rgba(52, 211, 153, .55);
+      --c7: rgba(52, 211, 153, 0);
+      --c8: rgba(7, 12, 22, 0.92);
+      --c9: #141e33;
+      --c10: #101828;
+      --c11: #0ea5e9;
+      --c12: #0284c7;
+      --c13: var(--accent);
+      --c14: #04121f;
+      --c15: rgba(56, 189, 248, 1);
+      --c16: rgba(21, 31, 51, 0.92);
+      --c17: rgba(14, 22, 38, 0.92);
+      --c18: rgba(10, 17, 32, 0.75);
+      --c19: #0a1223;
+      --c20: #0d1729;
+      --c21: rgba(56,189,248,.1);
+      --c22: rgba(56, 189, 248, .07);
+      --c23: #070d1a;
+      --c24: #64748b;
+      --c25: rgba(56, 189, 248, .18);
+      --c26: #1b2740;
+      --c27: #3f1520;
+      --c28: #2a0f18;
+      --c29: rgba(248, 113, 113, 0.45);
+      --c30: #55202c;
+      --c31: #3a1520;
+      --c32: rgba(248, 113, 113, .8);
+      --c33: rgba(56, 189, 248, 0.07);
+      --c34: rgba(56, 189, 248, 0.35);
+      --c35: #0b1322;
+      --c36: rgba(0,0,0,1);
+      --c37: rgba(56,189,248,.12);
+      --c38: #334155;
+      --c39: #2b3a55;
+      --c40: rgba(148, 163, 184, 0.12);
+      --c41: #0c1424;
+      --c42: rgba(148, 163, 184, 0.025);
+      --c43: rgba(56, 189, 248, 0.09);
+      --c44: rgba(52, 211, 153, .75);
+      --c45: rgba(248, 113, 113, .75);
+      --c46: rgba(148, 163, 184, 0.14);
+      --c47: #475569;
+      --c48: #fbbf24;
+      --c49: rgba(251, 191, 36, .55);
+      --c50: rgba(21, 31, 51, 0.96);
+      --c51: rgba(14, 22, 38, 0.96);
+      --c52: rgba(0, 0, 0, 1);
+      --c53: rgba(56, 189, 248, .08);
+      --c54: #0f1a2e;
+      --c55: rgba(148, 163, 184, 0.16);
+      --c56: rgba(52, 211, 153, .07);
+      --c57: rgba(251, 191, 36, .12);
+      --c58: rgba(251, 191, 36, .45);
+    }
+    .theme-btn { min-height: 40px; min-width: 40px; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer; background: var(--surface-2); color: var(--amber); border: 1px solid var(--border); margin-left: auto; }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .seg button { min-height: 40px; min-width: 52px; }
+    .seg button[aria-pressed="true"] { background: var(--s-cours); border-color: var(--s-cours); color: var(--surface); }
+    .seg .sep { flex: 1; }
+    .chart-box { height: auto !important; background: var(--surface) !important; }
+    .chart-box svg { display: block; touch-action: pan-y; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 20px; }
+    .chart-legend i { display: inline-block; width: 18px; height: 5px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
   </style>
 </head>
 <body>
@@ -873,6 +1031,7 @@
       <span class="brand-badge">BRVM</span>
       <div><h1>Portefeuille · Marché · Dividendes</h1></div>
     </div>
+    <button type="button" class="theme-btn" id="themeBtn">☀</button>
     <div class="status-pill" id="marketPhase" aria-live="polite">Statut horaire BRVM…</div>
     <div class="status-pill" id="lastUpdate" role="status" aria-live="polite">Dernière mise à jour : non renseignée</div>
     <div class="status-pill" id="dataStatus">
@@ -1048,19 +1207,18 @@
 
       <div class="detail-grid">
         <div class="panel-inner">
-          <h3>Historique des cours · MM20 / MM50 / MM200</h3>
-          <div class="chart-tools">
-            <label for="chartPeriod" style="font-size:12px;color:var(--muted);align-self:center;">Période</label>
-            <select id="chartPeriod">
-              <option value="20">20 séances</option>
-              <option value="50">50 séances</option>
-              <option value="100">100 séances</option>
-              <option value="200" selected>200 séances</option>
-              <option value="all">Tout</option>
-            </select>
-            <button id="refreshHistoryBtn" type="button">Actualiser l’historique</button>
+          <h3>Graphique</h3>
+          <div class="seg" id="chartSeg">
+            <button type="button" data-range="6">6M</button>
+            <button type="button" data-range="12">1A</button>
+            <button type="button" data-range="0">Max</button>
+            <span class="sep"></span>
+            <button type="button" data-mode="price">Prix</button>
+            <button type="button" data-mode="rsi">RSI</button>
           </div>
           <div class="chart-box" id="chartContainer"></div>
+          <div class="chart-legend" id="chartLegend"></div>
+          <button id="refreshHistoryBtn" type="button" style="margin-top:10px;">Actualiser l’historique</button>
           <p id="chartInfo" class="note"></p>
           <div class="metric-list">
             <div class="metric-item"><span>RSI (14 séances)</span><strong id="detRsi">—</strong></div>
@@ -1769,8 +1927,8 @@ function renderPie(){
     const col=PIE_COLORS[0];
     box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition du portefeuille">
       <circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${col}" stroke-width="${R-r}"/>
-      <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#17302e" font-size="15" font-weight="700">${money(c.value)}</text>
-      <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#56696a" font-size="11">valeur du portefeuille</text>
+      <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="var(--text)" font-size="15" font-weight="700">${money(c.value)}</text>
+      <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="var(--muted)" font-size="11">valeur du portefeuille</text>
       <text x="${cx}" y="${cy-R-4}" text-anchor="middle" fill="${col}" font-size="13.5" font-weight="750">100 %</text>
     </svg>`;
     return;
@@ -1800,8 +1958,8 @@ function renderPie(){
   });
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition du portefeuille">
     ${svg}
-    <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#17302e" font-size="15" font-weight="700">${money(total)}</text>
-    <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#56696a" font-size="11">${isSector?'valeur par secteur':'valeur du portefeuille'}</text>
+    <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="var(--text)" font-size="15" font-weight="700">${money(total)}</text>
+    <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="var(--muted)" font-size="11">${isSector?'valeur par secteur':'valeur du portefeuille'}</text>
   </svg>`;
 }
 
@@ -2149,18 +2307,18 @@ if(!stock||!(amount>0)||!(stock.price>0)){
   yearly.forEach((r,i)=>{
     const x=L+i*xw+xw*0.15,w=xw*0.7,y=yD(r.div);
     bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(H-B-y).toFixed(1)}" rx="3" fill="rgba(21,128,61,.55)"/>`;
-    if(yearly.length<=12)labels+=`<text x="${(x+w/2).toFixed(1)}" y="${H-9}" text-anchor="middle" fill="#56696a" font-size="10">A${r.year}</text>`;
+    if(yearly.length<=12)labels+=`<text x="${(x+w/2).toFixed(1)}" y="${H-9}" text-anchor="middle" fill="var(--muted)" font-size="10">A${r.year}</text>`;
   });
   yearly.forEach((r,i)=>{cumLine+=(i?' L':'M')+(L+i*xw+xw/2).toFixed(1)+','+yC(r.cum).toFixed(1);});
   const compact=v=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v);
   const grid=[0.25,0.5,0.75,1].map(k=>{
     const yy=yC(maxCum*k).toFixed(1);
-    return `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="rgba(60,100,98,.14)" stroke-width="1"/><text x="${L-8}" y="${(+yy+3.5).toFixed(1)}" text-anchor="end" fill="#56696a" font-size="10">${compact(maxCum*k)}</text>`;
+    return `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-width="1"/><text x="${L-8}" y="${(+yy+3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${compact(maxCum*k)}</text>`;
   }).join('');
   chart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Dividendes projetés par année">
     <defs><linearGradient id="divGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#15803d" stop-opacity=".55"/><stop offset="100%" stop-color="#15803d" stop-opacity=".12"/></linearGradient></defs>
     ${grid}${bars}<path d="${cumLine}" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round"/>
-    <g transform="translate(${L},12)"><rect x="0" y="-10" width="10" height="10" rx="2" fill="rgba(21,128,61,.55)"/><text x="15" y="-1" fill="#56696a" font-size="11">Dividende de l’année</text><circle cx="165" cy="-5" r="4" fill="#0f766e"/><text x="174" y="-1" fill="#56696a" font-size="11">Cumul</text></g>
+    <g transform="translate(${L},12)"><rect x="0" y="-10" width="10" height="10" rx="2" fill="rgba(21,128,61,.55)"/><text x="15" y="-1" fill="var(--muted)" font-size="11">Dividende de l’année</text><circle cx="165" cy="-5" r="4" fill="#0f766e"/><text x="174" y="-1" fill="var(--muted)" font-size="11">Cumul</text></g>
     ${labels}
   </svg>`;
 }
@@ -2223,62 +2381,64 @@ function buildSeries(stock){
     warnings.push('dates absentes : ordre du fichier supposé chronologique');
   }
 
-  return {values:pairs.map(p=>p.v),warnings};
+  return {values:pairs.map(p=>p.v),dates:pairs.map(p=>p.d||null),warnings};
 }
 
-/* Graphique d'historique : grille, axes de prix, dégradé, dernier cours, légende */
+/* Graphique : Prix (cours, MM20, MM50) ou RSI, avec dates en abscisse et lecture au toucher. */
+let chartRange=12, chartMode='price';
 function updateHistoryChart(){
   if(!selectedStock)return;
-  const built=buildSeries(selectedStock);
-  const full=built.values, warnings=built.warnings.slice();
-  const infoEl=pe('chartInfo');
-  const period=pe('chartPeriod').value,
-        size=period==='all'?full.length:Number(period),
-        values=full.slice(-size),
-        offset=full.length-values.length;
-  if(!values.length){
-    pe('chartContainer').textContent='Historique indisponible';
-    infoEl.style.color='var(--amber)';
-    infoEl.textContent='Lancez la mise à jour des données';
+  const built=buildSeries(selectedStock), full=built.values, dates=built.dates, warnings=built.warnings.slice();
+  const infoEl=pe('chartInfo'), box=pe('chartContainer'), legend=pe('chartLegend');
+  pe('chartSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode?b.dataset.mode===chartMode:Number(b.dataset.range)===chartRange)));
+  if(!full.length){
+    box.textContent='Historique indisponible';legend.textContent='';
+    infoEl.style.color='var(--amber)';infoEl.textContent='Lancez la mise à jour des données';
     return;
   }
-
-  const lines=[{name:'Cours',color:'#0f766e',data:values}];
-  for(const [n,color] of [[20,'#a86400'],[50,'#15803d'],[200,'#7c4ddb']]){
-    lines.push({name:'MM'+n,color,data:values.map((_,i)=>offset+i+1<n?null:full.slice(offset+i+1-n,offset+i+1).reduce((a,b)=>a+b,0)/n)});
+  const dated=dates.every(d=>d&&!Number.isNaN(Date.parse(d)));
+  let offset=0;
+  if(chartRange){
+    if(dated){const from=new Date(dates[dates.length-1]);from.setUTCMonth(from.getUTCMonth()-chartRange);offset=Math.max(0,dates.findIndex(d=>Date.parse(d)>=from.getTime()));}
+    else offset=Math.max(0,full.length-chartRange*21);
   }
-  const all=lines.flatMap(l=>l.data.filter(v=>v!==null)),
-        min=Math.min(...all),max=Math.max(...all),range=max-min||1,
-        W=760,H=260,L=64,R=16,T=30,B=30,
-        x=i=>L+(values.length===1?0:i/(values.length-1))*(W-L-R),
-        y=v=>H-B-(v-min)/range*(H-T-B),
-        compact=v=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v);
-
+  const values=full.slice(offset);
+  const avg=n=>values.map((_,i)=>offset+i+1<n?null:full.slice(offset+i+1-n,offset+i+1).reduce((a,b)=>a+b,0)/n);
+  const rsi=()=>values.map((_,i)=>{const k=offset+i;if(k<14)return null;let g=0,l=0;for(let t=k-13;t<=k;t++){const d=full[t]-full[t-1];if(d>0)g+=d;else l-=d;}return l?100-100/(1+g/l):(g?100:50);});
+  const isRsi=chartMode==='rsi';
+  const lines=isRsi?[{name:'RSI 14',color:'var(--s-cours)',data:rsi()}]
+    :[{name:'Cours',color:'var(--s-cours)',data:values},{name:'MM20',color:'var(--s-mm20)',data:avg(20)},{name:'MM50',color:'var(--s-mm50)',data:avg(50)}];
+  const flat=lines.flatMap(l=>l.data.filter(v=>v!==null));
+  const pad=(Math.max(...flat)-Math.min(...flat))*.05||1;
+  const min=isRsi?0:Math.min(...flat)-pad, max=isRsi?100:Math.max(...flat)+pad;
+  const W=Math.max(280,box.clientWidth||340), H=W<500?260:320, L=50, R=10, T=10, B=28;
+  const x=i=>L+(values.length===1?0:i/(values.length-1))*(W-L-R), y=v=>H-B-(v-min)/(max-min)*(H-T-B);
+  const num=v=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v);
+  const day=d=>new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}).format(new Date(d));
+  const label=i=>dated?day(dates[offset+i]):'séance '+(offset+i+1);
   let grid='';
-  for(let k=0;k<=3;k++){
-    const v=min+range*k/3, yy=y(v).toFixed(1);
-    grid+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="rgba(60,100,98,.16)" stroke-width="1"/>`
-        +`<text x="${L-9}" y="${(+yy+3.5).toFixed(1)}" text-anchor="end" fill="#56696a" font-size="10.5">${compact(v)}</text>`;
+  for(const v of isRsi?[0,30,50,70,100]:[0,1,2,3,4].map(k=>min+(max-min)*k/4)){
+    grid+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" fill="var(--muted)" font-size="11">${num(v)}</text>`;
   }
-
-  const price=lines[0];
-  let area='';
-  if(price.data.length>1){
-    let a=`M${x(0).toFixed(1)},${y(price.data[0]).toFixed(1)}`;
-    price.data.forEach((v,i)=>{if(i)a+=` L${x(i).toFixed(1)},${y(v).toFixed(1)}`;});
-    a+=` L${x(price.data.length-1).toFixed(1)},${(H-B).toFixed(1)} L${x(0).toFixed(1)},${(H-B).toFixed(1)} Z`;
-    area=`<path d="${a}" fill="url(#brvmArea)"/>`;
+  const ticks=W<500?3:4;
+  for(let k=0;k<ticks;k++){
+    const i=Math.round((values.length-1)*k/(ticks-1));
+    grid+=`<text x="${x(i)}" y="${H-8}" text-anchor="${k===0?'start':k===ticks-1?'end':'middle'}" fill="var(--muted)" font-size="11">${label(i)}</text>`;
   }
-
-  const paths=lines.map(l=>{let d='';l.data.forEach((v,i)=>{if(v!==null)d+=(d?' L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)});return d?`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${l.name==='Cours'?2.6:1.8}" stroke-linecap="round" stroke-linejoin="round"${l.name==='Cours'?'':' stroke-dasharray="6 5" opacity=".9"'}/>`:''}).join('');
-
-  const lastIdx=price.data.length-1, lastVal=price.data[lastIdx];
-  const dot=`<circle cx="${x(lastIdx).toFixed(1)}" cy="${y(lastVal).toFixed(1)}" r="4.5" fill="#0f766e" stroke="#f7faf9" stroke-width="2"/>`
-           +`<text x="${Math.min(x(lastIdx),W-R-4).toFixed(1)}" y="${Math.max(y(lastVal)-10,T+12).toFixed(1)}" text-anchor="end" fill="#17302e" font-size="11.5" font-weight="700">${compact(lastVal)}</text>`;
-
-  const legend=lines.map((l,i)=>`<g transform="translate(${L+i*92},16)"><circle cx="4" cy="-4" r="4" fill="${l.color}"/><text x="13" y="0" fill="${l.color}" font-size="11.5" font-weight="600">${l.name}</text></g>`).join('');
-
-  pe('chartContainer').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Historique et moyennes mobiles"><defs><linearGradient id="brvmArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f766e" stop-opacity=".28"/><stop offset="100%" stop-color="#0f766e" stop-opacity="0"/></linearGradient></defs>${grid}${area}${paths}${dot}${legend}</svg>`;
+  const paths=lines.map((l,n)=>{let d='';l.data.forEach((v,i)=>{if(v!==null)d+=(d?' L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)});return d?`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${n?1.6:2.4}" stroke-linejoin="round" stroke-linecap="round"/>`:''}).reverse().join('');
+  const end=lines[0].data[values.length-1];
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${isRsi?'RSI':'Cours et moyennes mobiles'}, du ${label(0)} au ${label(values.length-1)}">${grid}${paths}${end===null?'':`<circle cx="${x(values.length-1)}" cy="${y(end)}" r="4.5" fill="var(--s-cours)"/>`}<line id="chartCursor" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/></svg>`;
+  const key=lines.map(l=>`<span><i style="background:${l.color}"></i>${l.name}</span>`).join('');
+  legend.innerHTML=key;
+  const svg=box.firstElementChild, cursor=svg.querySelector('#chartCursor');
+  const move=e=>{
+    const r=svg.getBoundingClientRect(), px=(e.clientX-r.left)*W/r.width;
+    const i=Math.max(0,Math.min(values.length-1,Math.round((px-L)/(W-L-R)*(values.length-1))));
+    cursor.setAttribute('x1',x(i));cursor.setAttribute('x2',x(i));cursor.setAttribute('visibility','visible');
+    legend.innerHTML=`<strong>${label(i)}</strong>`+lines.map(l=>`<span><i style="background:${l.color}"></i>${l.name} ${l.data[i]===null?'N/D':num(l.data[i])}</span>`).join('');
+  };
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);
+  svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){cursor.setAttribute('visibility','hidden');legend.innerHTML=key;}});
 
   if(selectedStock.price>0){
     const last=full[full.length-1], gap=Math.abs(last-selectedStock.price)/selectedStock.price*100;
@@ -2291,7 +2451,22 @@ function updateHistoryChart(){
   infoEl.textContent=`${values.length} séances affichées / ${full.length} disponibles · MM20 ${movingLast(full,20)} · MM50 ${movingLast(full,50)} · MM200 ${movingLast(full,200)}${full.length<200?' · Historique incomplet':''}`
     + (warnings.length?` · ⚠ ${warnings.join(' · ')}`:'');
 }
-pe('chartPeriod').addEventListener('change',updateHistoryChart);
+pe('chartSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mode)chartMode=b.dataset.mode;else chartRange=Number(b.dataset.range);
+  updateHistoryChart();
+});
+window.addEventListener('resize',updateHistoryChart);
+function applyTheme(t){
+  document.documentElement.dataset.theme=t;
+  document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#070c16':'#bfe8df';
+  const b=pe('themeBtn'),l=t==='dark'?'Passer en mode clair':'Passer en mode sombre';b.title=l;b.setAttribute('aria-label',l);
+}
+applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
+pe('themeBtn').addEventListener('click',()=>{
+  const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  applyTheme(t);try{localStorage.setItem('brvm_theme',t)}catch(e){}
+});
 
 async function refreshHistory(){const btn=pe('refreshHistoryBtn');btn.disabled=true;try{const res=await fetch('./data.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('Fichier indisponible');const raw=await res.json(),list=raw.stocks||raw;if(!Array.isArray(list))throw Error('Format invalide');for(const item of list){const s=allStocks.find(x=>x.code===item.code);if(s&&Array.isArray(item.history)&&item.history.length){s.history=item.history;s.history_dates=item.history_dates||[];}}updateHistoryChart();pe('chartInfo').textContent+=' · Fichier publié relu. Pour de nouvelles séances, exécuter GitHub Actions.';}catch(e){pe('chartInfo').textContent='Actualisation impossible : '+e.message}finally{btn.disabled=false}}
 pe('refreshHistoryBtn').addEventListener('click',refreshHistory);
