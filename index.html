@@ -38,6 +38,7 @@
       --s-cours: #7657e0;
       --s-mm20: #d9962b;
       --s-mm50: #138a63;
+      --s-mm200: #d6567a;
       --c0: rgba(255,255,255,0.82);
       --c1: #b8e6dc;
       --c2: #d6ccf5;
@@ -933,6 +934,7 @@
       --s-cours: #a78bfa;
       --s-mm20: #fbbf24;
       --s-mm50: #34d399;
+      --s-mm200: #fb7185;
       --bg: #070c16;
       --bg-grad: radial-gradient(1200px 600px at 15% -10%, rgba(56,189,248,.16), transparent 60%), radial-gradient(900px 500px at 110% 0%, rgba(168,85,247,.12), transparent 55%);
       --surface: #0e1626;
@@ -2407,7 +2409,7 @@ function updateHistoryChart(){
   const rsi=()=>values.map((_,i)=>{const k=offset+i;if(k<14)return null;let g=0,l=0;for(let t=k-13;t<=k;t++){const d=full[t]-full[t-1];if(d>0)g+=d;else l-=d;}return l?100-100/(1+g/l):(g?100:50);});
   const isRsi=chartMode==='rsi';
   const lines=isRsi?[{name:'RSI 14',color:'var(--s-cours)',data:rsi()}]
-    :[{name:'Cours',color:'var(--s-cours)',data:values},{name:'MM20',color:'var(--s-mm20)',data:avg(20)},{name:'MM50',color:'var(--s-mm50)',data:avg(50)}];
+    :[{name:'Cours',color:'var(--s-cours)',data:values},{name:'MM20',color:'var(--s-mm20)',data:avg(20)},{name:'MM50',color:'var(--s-mm50)',data:avg(50)},{name:'MM200',color:'var(--s-mm200)',data:avg(200)}];
   const flat=lines.flatMap(l=>l.data.filter(v=>v!==null));
   const pad=(Math.max(...flat)-Math.min(...flat))*.05||1;
   const min=isRsi?0:Math.min(...flat)-pad, max=isRsi?100:Math.max(...flat)+pad;
